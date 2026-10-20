@@ -14,12 +14,12 @@ This phase establishes the core database foundation, user authentication, profil
 | 7 | **US 01.02.01** | As an entrant, I want to join the waiting list for a campsite lottery. | 3 | Medium |
 | 8 | **US 01.02.02** | As an entrant, I want to leave the waiting list for a campsite lottery. | 2 | Low |
 | 9 | **US 01.07.03** | As an entrant, I want to update my personal information, such as name, email, and phone number, on my profile. | 2 | Low |
-| 10 | **US 01.08.01** | As an entrant, I want to delete my profile. | 1 | Low |
+| 10 | **US 01.08.01** | As an entrant, I want to delete my profile. | 5 | Medium |
 | 11 | **US 01.09.01** | As an entrant, I want to be identified by my device, so that I do not have to use a username and password. | 3 | Low |
 | 12 | **US 01.11.01** | As an entrant, I want to see the app policy and guidelines. | 1 | Low |
 | 13 | **US 01.13.01** | As an entrant, I want to give a rating for a campsite. | 2 | Low |
 | 14 | **US 02.01.01** | As a campsite owner, I want to register my campsite with the app. | 3 | Medium |
-| 15 | **US 02.01.02** | As a campsite owner, I want to provide campsite details including name, location, description (amenities), maximum occupancy, map location, optional image, and tags. | 3 | Medium |
+| 15 | **US 02.01.02** | As a campsite owner, I want to provide campsite details including name, location, description (amenities), maximum occupancy, map location, optional image, and tags. | 8 | High|
 | 16 | **US 02.01.03** | As a campsite owner, I want to update details about my campsite. | 2 | Low |
 | 17 | **US 02.01.04** | As a campsite owner, I want to view details of my campsite. | 1 | Low |
 | 18 | **US 02.03.01** | As a campsite owner, I want to view a list of my campsites. | 2 | Low |
