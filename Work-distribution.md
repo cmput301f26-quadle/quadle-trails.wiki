@@ -44,7 +44,6 @@ All team members contributed to the storyboard.
 
 **Neaz**
 - Created UI mockups
-- Contributed to the CRC cards
 - Contributed to defining user stories
 - Contributed to project task planning
 - Assessed risk and wrote risk rationales for the entrant user stories
