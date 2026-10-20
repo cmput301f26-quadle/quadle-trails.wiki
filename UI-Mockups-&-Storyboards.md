@@ -2,6 +2,8 @@
 
 The mockups and storyboards below show the main screens of Quadle Trails and how a user moves between them. All 60 user stories from the [Product Backlog](Product-Backlog-&-Project-Board) are covered. They are grouped into **8 scenarios**, where a scenario is one goal that a person reaches by completing several user stories. Every phone screen in a storyboard is labelled with the user story (US) number it supports.
 
+**Terminology:** the user stories say **entrant**, but the app screens say **Camper**. They mean the same person. Likewise, **campsite owner** appears as **Owner** (the **Hosting** screen) and **waiting list** appears as **lottery pool**. See [CRC Cards](CRC-Cards#terminology) for the full list.
+
 **Contents**
 - [How to read the storyboards](#how-to-read-the-storyboards)
 - [Scenario overview](#scenario-overview)
