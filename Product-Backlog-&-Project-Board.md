@@ -68,11 +68,11 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 | 50 | US 02.12.01 Message a user who is reserving my campsite | 5 | High | No |
 | 51 | US 03.01.01 Remove registered campsites | 3 | Medium | Yes |
 | 52 | US 03.02.01 Remove profiles | 3 | Medium | Yes |
-| 53 | US 03.03.01 Remove images | 2 | Low | No |
-| 54 | US 03.04.01 Browse campsites | 1 | Low | Yes |
-| 55 | US 03.05.01 Browse profiles | 1 | Low | Yes |
-| 56 | US 03.06.01 Browse uploaded images so I can remove them if necessary | 3 | Low | No |
-| 57 | US 03.07.01 Remove campsite owners that violate app policy | 3 | Medium | No |
-| 58 | US 03.08.01 Review logs of all notifications | 2 | Low | No |
-| 59 | US 03.11.01 Be a campsite owner and/or entrant with my admin profile | 3 | High | Yes |
-| 60 | US 03.12.01 Review logs of all messages from campsite owners to entrants who reserved their campsite | 2 | Low | No |
+| 53 | US 03.03.01 Remove images | 3 | Low | No |
+| 54 | US 03.04.01 Browse campsites | 5 | Medium | No |
+| 55 | US 03.05.01 Browse profiles | 3 | Low | No |
+| 56 | US 03.06.01 Browse uploaded images so I can remove them if necessary | 3 | High | Yes |
+| 57 | US 03.07.01 Remove campsite owners that violate app policy | 3 | Low | No |
+| 58 | US 03.08.01 Review logs of all notifications | 3 | Low | No |
+| 59 | US 03.11.01 Be a campsite owner and/or entrant with my admin profile | 2 | Low | Yes |
+| 60 | US 03.12.01 Review logs of all messages from campsite owners to entrants who reserved their campsite | 2 | Low | Yes |
