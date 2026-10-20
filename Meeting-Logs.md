@@ -3,6 +3,14 @@
 ### Meeting 1 Notes
 10/08/2026
 
+**Attendance:**
+- [x] Skanda Rajeeva Lochana
+- [x] Zainab Saghir
+- [x] Ibrahiim Shaikh
+- [x] Aarav Kapoor
+- [x] Neaz Mohammed Zahir
+- [ ] Chitkarsh Rathi *(Absent)*
+
 * **Project Scope:** Reviewed TA expectations for the Campsite Lottery application and deliverables for Project Part 2. Work will be divided, but all members must understand the overall system architecture.
 * **Product Backlog:** Agreed to use GitHub Projects to build the board. All ~60 user stories will be added with ID numbers and concise descriptions. 
 * **Estimations:** Each user story must be assigned a "Story Point" (representing work effort) and a "Risk Level" (representing potential impact on the project).
@@ -15,6 +23,14 @@
 
 ### Meeting 2 Notes
 10/15/2026
+
+**Attendance:**
+- [x] Chitkarsh Rathi
+- [x] Zainab Saghir
+- [x] Ibrahiim Shaikh
+- [x] Aarav Kapoor
+- [x] Neaz Mohammed Zahir
+- [ ] Skanda Rajeeva Lochana  *(Absent)*
 
 * **Progress Update:** Successfully imported all user stories onto the GitHub Project Board so team members can pick and assign tasks.
 * **Task Allocation:** Divided the user stories among team members. 
