@@ -1,49 +1,57 @@
-# Work Distribution
+## Part 2 — Team Contributions
 
-## Part 2
-
-All team members contributed to the storyboard.
+All team members contributed to the collective storyboard through their assigned UI designs and project planning.
 
 **Zainab**
-- Defined the UI design
+
+- Defined the overall UI design and styling for the application
 - Created UI mockups for the admin user stories
 - Assessed risk and wrote risk rationales for the admin user stories
 - Contributed to the CRC cards
 - Contributed to defining user stories
-- Contributed to project task planning
+- Contributed to project task planning and reviewing deliverables
 
 **Chitkarsh**
-- Assessed risk and wrote risk rationales for the entrant user stories
-- Completed the product backlog page
-- Contributed to the CRC cards
-- Added attendance to the meeting logs
-- Contributed to defining user stories
+
+- Created UI mockups for the entrant lottery and booking user stories
+- Completed and organized the product backlog Wiki page
+- Updated story points and halfway-checkpoint information on GitHub
+- Maintained GitHub Wiki documentation and meeting logs
+- Contributed to the CRC cards and defining user stories
 - Contributed to project task planning
-- created a GitHub issue for each user story
 
 **Skanda**
-- Created the storyboard sequences
-- Created UI mockups
-- Contributed to defining user stories
-- Contributed to project task planning
-- Assessed risk and wrote risk rationales for the entrant user stories
+
+- Created UI mockups for the owner campsite and lottery user stories
+- Developed and created the final collective storyboard covering all 60 user stories
+- Connected individual UI designs into a unified storyboard with screen transitions
+- Contributed to defining user stories and project task planning
+- Assessed risk and estimated story points for assigned user stories
 - Contributed to the CRC cards
 
 **Aarav**
+
+- Created UI mockups for all 10 assigned owner reservation and communication user stories
+- Developed individual storyboard sequences that contributed to the final collective storyboard
+- Assessed risk, wrote risk rationales, and estimated Fibonacci story points for assigned user stories
+- Organized and updated assigned user stories on the GitHub Project board
+- Contributed to developing and reviewing the CRC cards
+- Contributed to defining user stories and project task planning
+
+**Ibrahim**
+
+- Created UI mockups for the assigned entrant reservation, profile, and owner campsite setup user stories
+- Set up the product backlog and organized GitHub user-story issues
+- Created and organized the CRC cards Wiki page
+- Contributed to developing and reviewing the CRC cards
+- Assessed risk and estimated story points for assigned user stories
+- Contributed to defining user stories and project task planning
+
+**Neaz**
+
+- Created UI mockups for the entrant browsing and discovery user stories
+- Contributed UI designs to the collective storyboard
+- Assessed risk and estimated story points for assigned user stories
 - Contributed to the CRC cards
 - Contributed to defining user stories
 - Contributed to project task planning
-- Assessed risk and wrote risk rationales for the entrant user stories
-
-**Ibrahim**
-- Set up the product backlog and created a GitHub issue for each user story
-- Created and contributed to the CRC cards page
-- Contributed to defining user stories
-- Contributed to project task planning
-- Assessed risk and wrote risk rationales for the entrant user stories
-
-**Neaz**
-- Created UI mockups
-- Contributed to defining user stories
-- Contributed to project task planning
-- Assessed risk and wrote risk rationales for the entrant user stories
