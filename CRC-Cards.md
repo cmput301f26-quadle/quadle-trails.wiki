@@ -129,5 +129,5 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Report</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the reported owner and campsite, the reason (e.g. misleading photos, not as described, confirmed booking cancelled), the app rule broken, and the date</li><li>Know how many campers made the same report</li><li>Know its status: open, dismissed, or resolved by removing the owner</li><li>Provide the evidence an admin reviews before removing an owner who violates app policy</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>EntrantRole</li><li>Campsite</li><li>AdminRole</li></ul></td></tr>
+<tr><td valign="top"><ul>Report is not a user story; it represents the evidence an admin reviews before removing an owner under US 03.07.01.<li>Know the reported owner and campsite, the reason (e.g. misleading photos, not as described, confirmed booking cancelled), the app rule broken, and the date</li><li>Know how many campers made the same report</li><li>Know its status: open, dismissed, or resolved by removing the owner</li><li>Provide the evidence an admin reviews before removing an owner who violates app policy</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>EntrantRole</li><li>Campsite</li><li>AdminRole</li></ul></td></tr>
 </table>
