@@ -1,6 +1,6 @@
 # Product Backlog & Estimations
 
-All 60 user stories for the campsite lottery reservation app, listed in user story order. Halfway = Yes marks the stories planned for the halfway checkpoint (Project Part 3).
+All 60 user stories for the campsite lottery reservation app, listed in user story order. Halfway = Yes marks the stories planned for the halfway checkpoint (Project Part 3). Stories are tracked on our [project board](https://github.com/orgs/cmput301f26-quadle/projects/2). This backlog is not final; estimates will change as the project progresses.
 
 ## How we estimated
 
@@ -8,9 +8,9 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 
 **Risk (Low, Medium, High).** Based on how likely the story is to go wrong or run late (new technology, dependencies) and how much it would hurt the core lottery flow if it did.
 
-**Halfway (Yes / No).** Yes means the story is planned for the halfway checkpoint (Project Part 3). A story is Yes if it is part of the core lottery flow (owner registers a campsite and opens a lottery, entrant finds it and joins, the system draws winners and notifies them), if other stories depend on it, or if it is high risk and needed anyway, so problems show up early. Everything else is No and is planned for the final release (Project Part 4).
+**Halfway (Yes / No).** Yes means the story is planned for the halfway checkpoint (Project Part 3). A story is Yes if it is part of the core lottery flow (owner registers a campsite and opens a lottery, entrant finds it and joins, the system draws winners and notifies them, and winners see the dates they can reserve), if other stories depend on it, or if it is high risk and part of that core flow, so problems show up early. Filtering, multi-campsite lotteries, reservation management, and messaging come after halfway. Everything else is No and is planned for the final release (Project Part 4).
 
-**Totals:** 60 stories, 166 points. Halfway: 30 stories, 79 points.
+**Totals:** 60 stories, 159 points. Halfway: 30 stories, 80 points.
 
 ## Backlog
 
@@ -18,7 +18,7 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 |---|---|---|---|---|
 | 1 | US 01.01.01 Search for campsites | 3 | Medium | No |
 | 2 | US 01.01.02 Filter campsites by location, date, and number of guests | 5 | High | No |
-| 3 | US 01.01.03 See a list of campsites based on my filters | 2 | Low | Yes |
+| 3 | US 01.01.03 See a list of campsites based on my filters | 2 | Low | No |
 | 4 | US 01.01.04 See campsite summary information including name, location, maximum occupancy, and rating | 1 | Low | Yes |
 | 5 | US 01.01.05 See details of a campsite | 2 | Medium | Yes |
 | 6 | US 01.01.06 Join an active lottery from the campsite details screen | 2 | Medium | Yes |
@@ -26,9 +26,9 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 | 8 | US 01.02.02 Leave the waiting list for a campsite lottery | 2 | Low | Yes |
 | 9 | US 01.03.01 Receive a notification when I win the campsite lottery | 5 | High | Yes |
 | 10 | US 01.03.02 Receive a notification when I lose the campsite lottery | 2 | Low | Yes |
-| 11 | US 01.04.01 See available dates that I can reserve the campsite for | 3 | High | No |
-| 12 | US 01.04.02 Choose which campsite to reserve and which dates I want | 5 | High | No |
-| 13 | US 01.04.03 Decline a reservation if I changed my mind or if none of the remaining dates work for me | 2 | Low | No |
+| 11 | US 01.04.01 After winning, see the available dates I can reserve the campsite for | 3 | High | Yes |
+| 12 | US 01.04.02 After winning a multi-campsite lottery, choose which campsite and dates to reserve | 5 | High | No |
+| 13 | US 01.04.03 After winning, decline the reservation if I changed my mind or none of the remaining dates work | 2 | Low | No |
 | 14 | US 01.05.01 Receive confirmation of my campsite reservation | 2 | Low | No |
 | 15 | US 01.05.02 Receive reservation by notification or downloadable CSV | 3 | Low | No |
 | 16 | US 01.06.01 View a list of my active reservations | 2 | Low | No |
@@ -58,21 +58,21 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 | 40 | US 02.05.01 Automatically draw winners after the registration period ends | 8 | High | Yes |
 | 41 | US 02.06.01 View the currently booked dates for my campsite | 3 | Low | No |
 | 42 | US 02.07.01 View a list of active reservations | 3 | Low | No |
-| 43 | US 02.07.02 View a list of past reservations | 2 | Low | No |
-| 44 | US 02.07.03 View a list of cancelled reservations | 2 | Low | No |
-| 45 | US 02.08.01 Reject a reservation | 5 | High | No |
+| 43 | US 02.07.02 View a list of past reservations | 1 | Low | No |
+| 44 | US 02.07.03 View a list of cancelled reservations | 1 | Low | No |
+| 45 | US 02.08.01 Reject a reservation | 3 | Medium | No |
 | 46 | US 02.09.01 View a list of entrants who have joined the waitlist for my campsite lottery | 3 | Medium | Yes |
 | 47 | US 02.10.01 Send notifications to entrants who have joined the waitlist for my campsite lottery | 5 | High | No |
-| 48 | US 02.10.02 View a list of all notifications I have sent | 3 | Low | No |
-| 49 | US 02.11.01 Entrants confirm that they have read the campsite rules and policies before confirming their reservation | 3 | Medium | No |
+| 48 | US 02.10.02 View a list of all notifications I have sent | 2 | Low | No |
+| 49 | US 02.11.01 Entrants confirm that they have read the campsite rules and policies before confirming their reservation | 1 | Low | No |
 | 50 | US 02.12.01 Message a user who is reserving my campsite | 5 | High | No |
 | 51 | US 03.01.01 Remove registered campsites | 3 | Medium | Yes |
 | 52 | US 03.02.01 Remove profiles | 3 | Medium | Yes |
-| 53 | US 03.03.01 Remove images | 3 | Low | No |
-| 54 | US 03.04.01 Browse campsites | 5 | Medium | No |
-| 55 | US 03.05.01 Browse profiles | 3 | Low | No |
-| 56 | US 03.06.01 Browse uploaded images so I can remove them if necessary | 3 | High | Yes |
-| 57 | US 03.07.01 Remove campsite owners that violate app policy | 3 | Low | No |
-| 58 | US 03.08.01 Review logs of all notifications | 3 | Low | No |
-| 59 | US 03.11.01 Be a campsite owner and/or entrant with my admin profile | 2 | Low | Yes |
-| 60 | US 03.12.01 Review logs of all messages from campsite owners to entrants who reserved their campsite | 2 | Low | Yes |
+| 53 | US 03.03.01 Remove images | 2 | Low | No |
+| 54 | US 03.04.01 Browse campsites | 1 | Low | Yes |
+| 55 | US 03.05.01 Browse profiles | 1 | Low | Yes |
+| 56 | US 03.06.01 Browse uploaded images so I can remove them if necessary | 3 | Low | No |
+| 57 | US 03.07.01 Remove campsite owners that violate app policy | 3 | Medium | No |
+| 58 | US 03.08.01 Review logs of all notifications | 2 | Low | No |
+| 59 | US 03.11.01 Be a campsite owner and/or entrant with my admin profile | 3 | High | Yes |
+| 60 | US 03.12.01 Review logs of all messages from campsite owners to entrants who reserved their campsite | 2 | Low | No |
