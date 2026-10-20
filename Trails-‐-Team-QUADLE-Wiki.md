@@ -11,7 +11,7 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 
 ---
 
-## 👥 Team Members
+## Team Members
 
 | Name | CCID | GitHub |
 | :--- | :--- | :--- |
