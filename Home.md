@@ -8,6 +8,7 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 * **[UI Mockups & Storyboards](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Storyboards)**
 * **[Object-Oriented Analysis (CRC Cards)](https://github.com/cmput301f26-quadle/quadle-trails/wiki/CRC-Cards)**
 * **[Meeting Logs](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs)**
+* **[Work Distribution](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Work-distribution)**
 
 ---
 
