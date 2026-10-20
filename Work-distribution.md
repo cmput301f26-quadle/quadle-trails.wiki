@@ -37,7 +37,7 @@ All team members contributed to the storyboard.
 
 **Ibrahim**
 - Set up the product backlog and created a GitHub issue for each user story
-- Created the CRC cards page
+- Created and contributed to the CRC cards page
 - Contributed to defining user stories
 - Contributed to project task planning
 - Assessed risk and wrote risk rationales for the entrant user stories
