@@ -35,7 +35,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">EntrantRole (shown as "Camper" in the app)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Identify the user as an entrant</li><li>Permit entrant operations: searching and filtering campsites, scanning QR codes, joining or leaving lotteries, reserving or declining a win, cancelling, and rating</li><li>Associate the entrant with their lottery entries, reservations, ratings, and received notifications</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>Reservation</li><li>Rating</li><li>Notification</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Identify the user as an entrant</li><li>Permit entrant operations: searching and filtering campsites, scanning QR codes, joining or leaving lotteries, reserving or declining a win, cancelling, and rating</li><li>Associate the entrant with their lottery entries, reservations, ratings, and received notifications</li><li>View the app policy and guidelines</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>Reservation</li><li>Rating</li><li>Notification</li></ul></td></tr>
 </table>
 
 <table>
@@ -69,7 +69,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">QRCode</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Encode a unique link to one campsite&#x27;s details</li><li>Provide an image of the code the owner can share or save</li><li>Resolve a scanned code to that campsite, or report that the code is not a valid campsite code</li></ul></td><td valign="top"><ul><li>Campsite</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Encode a unique link to one campsite&#x27;s details</li><li>Provide an image of the code the owner can share or save</li><li>Resolve a scanned code to that campsite, or report that the code is not a valid campsite code</li><li>Be removed by an admin, which also removes its lotteries, waitlist entries and reservations</li></ul></td><td valign="top"><ul><li>Campsite</li></ul></td></tr>
 </table>
 
 ---
