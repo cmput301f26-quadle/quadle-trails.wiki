@@ -6,7 +6,7 @@
 **Attendance:**
 - [x] Skanda Rajeeva Lochana
 - [x] Zainab Saghir
-- [x] Ibrahiim Shaikh
+- [x] Ibrahim Shaikh
 - [x] Aarav Kapoor
 - [x] Neaz Mohammed Zahir
 - [ ] Chitkarsh Rathi *(Absent)*
@@ -27,7 +27,7 @@
 **Attendance:**
 - [x] Chitkarsh Rathi
 - [x] Zainab Saghir
-- [x] Ibrahiim Shaikh
+- [x] Ibrahim Shaikh
 - [x] Aarav Kapoor
 - [x] Neaz Mohammed Zahir
 - [ ] Skanda Rajeeva Lochana  *(Absent)*
