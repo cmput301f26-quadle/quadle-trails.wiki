@@ -3,14 +3,6 @@
 
 Welcome to the central documentation hub for **Trails**, our Campsite Reservation System. This application provides a fair, lottery-based booking platform for campsites across Alberta's National Parks, removing the stress of first-come, first-served web traffic rushes.
 
-## 📌 Quick Links
-* **[Product Backlog & GitHub Project Board](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Product-Backlog-&-Project-Board)**
-* **[UI Mockups & Storyboards](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Storyboards)**
-* **[Object-Oriented Analysis (CRC Cards)](https://github.com/cmput301f26-quadle/quadle-trails/wiki/CRC-Cards)**
-* **[Meeting Logs](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs)**
-* **[Work Distribution](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Work-distribution)**
-
----
 
 ## Team Members
 
