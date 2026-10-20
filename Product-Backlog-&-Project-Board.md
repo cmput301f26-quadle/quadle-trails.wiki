@@ -67,9 +67,8 @@ Each member estimated every story independently (planning poker); we discussed o
 | 26 | **US 02.01.04** | As a campsite owner, I want to view details of my campsite. | 1 | Unlikely | Minor | Low | Reuses the details screen. |
 | 27 | **US 02.03.01** | As a campsite owner, I want to view a list of my campsites. | 1 | Unlikely | Moderate | Low | Filtered list by owner ID. |
 | 28 | **US 02.04.05** | As a campsite owner, I want to set the number of lottery winners. | 1 | Unlikely | Moderate | Low | Single numeric field used by the draw. |
-| 29 | **US 03.04.01** | As an admin, I want to browse campsites. | 1 | Unlikely | Minor | Low | Reuses campsite list. |
-| 30 | **US 03.05.01** | As an admin, I want to browse profiles. | 1 | Unlikely | Minor | Low | Simple list of users. |
-
+| 29 | **US 03.04.01** | As an admin, I want to browse campsites. | 2 | Unlikely | Moderate | Low | Reuses the campsite list adapter; new work is an admin-only screen. 
+| 30 | **US 03.05.01** | As an admin, I want to browse profiles. | 2 | Unlikely | Moderate | Low | New list of all users with no existing screen to reuse; reading every profile must be limited to admins. 
 ---
 
 ## Project Part 4 (Final Release)
