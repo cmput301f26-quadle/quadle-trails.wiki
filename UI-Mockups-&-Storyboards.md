@@ -5,6 +5,9 @@ The mockups and storyboards below show the main screens of Quadle Trails and how
 **Terminology:** the user stories say **entrant**, but the app screens say **Camper**. They mean the same person. Likewise, **campsite owner** appears as **Owner** (the **Hosting** screen) and **waiting list** appears as **lottery pool**. See [CRC Cards](CRC-Cards#terminology) for the full list.
 
 **Contents**
+- [UI Mockups](#ui-mockups)
+  - [Admin mockups](#admin-mockups)
+  - [Entrant (camper) mockups](#entrant-camper-mockups)
 - [How to read the storyboards](#how-to-read-the-storyboards)
 - [Scenario overview](#scenario-overview)
 - [Scenario 1: A user gets started](#scenario-1-a-user-gets-started)
@@ -16,6 +19,32 @@ The mockups and storyboards below show the main screens of Quadle Trails and how
 - [Scenario 7: An owner manages reservations](#scenario-7-an-owner-manages-reservations)
 - [Scenario 8: An admin keeps Quadle safe](#scenario-8-an-admin-keeps-quadle-safe)
 - [User story to screen index](#user-story-to-screen-index)
+
+---
+
+## UI Mockups
+
+Each mockup shows one main screen or dialog on its own, with comments on its key elements. Every mockup has:
+
+- **User story number** (green) for the requirement it supports
+- **Title and description** explaining the key elements on the screen and what they do
+- **"Connects to" note** naming the screen that comes before or after it, so the mockups link up with the storyboards below
+
+Click a board to open it at full resolution.
+
+### Admin mockups
+
+Covers US 03.01.01, 03.02.01, 03.03.01, 03.04.01, 03.05.01, 03.06.01, 03.07.01, 03.08.01, 03.11.01 and 03.12.01, plus the admin home screen they all start from.
+
+![Admin UI mockups: admin home, removing campsites, profiles and images, browsing campsites, profiles and images, policy review, notification and message logs, and switching modes](images/mockups/admin-mockups-zainab.png)
+
+### Entrant (camper) mockups
+
+Covers US 01.02.01, 01.02.02, 01.03.01, 01.03.02, 01.04.01, 01.04.02, 01.04.03, 01.05.01, 01.05.02 and 01.10.01: joining and leaving a lottery, getting the result, booking dates, the confirmation, and turning notifications off.
+
+![Entrant UI mockups: join and leave the waiting list, win or lose notifications, choose a campsite, pick dates or decline, reservation confirmation, and notification settings](images/mockups/entrant-mockups-chitkarsh.png)
+
+The remaining screens (search, campsite details, profile, owner tools) appear as mockups inside the storyboards below, each labelled with its user story number.
 
 ---
 
