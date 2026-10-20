@@ -1,6 +1,6 @@
 # Product Backlog & Estimations
 
-All 60 user stories for the campsite lottery reservation app, listed in user story order. Halfway = Yes marks the stories planned for the halfway checkpoint (Project Part 3). Stories are tracked on our [project board](https://github.com/orgs/cmput301f26-quadle/projects/2). This backlog is not final; estimates will change as the project progresses.
+All 60 user stories for the campsite lottery reservation app, listed in user story order. Halfway = Yes marks the stories planned for the halfway checkpoint (Project Part 3).
 
 ## How we estimated
 
