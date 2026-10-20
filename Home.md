@@ -32,7 +32,3 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 * **[UI Mockups & Storyboards](https://github.com/cmput301f26-quadle/quadle-trails/wiki/UI-Mockups-&-Storyboards):** Visual diagrams showing the main user interface and the step-by-step transitions for our core features.
 * **[Object-Oriented Analysis (CRC Cards)](https://github.com/cmput301f26-quadle/quadle-trails/wiki/CRC-Cards):** CRC cards defining our main system classes, what they are responsible for, and how they collaborate.
 ---
-
-## WOW Factor
-**Tag Matching System & Auto-Lottery**
-To differentiate our application, we are implementing a matching algorithm that allows users to filter campsites by specific tags (e.g., "Dark Sky Reserve", "Lakefront"). Additionally, we are providing Campsite Owners with an "Auto-Redraw" toggle that automatically assigns declined dates to the next randomly drawn entrant in the waitlist pool, eliminating manual redraw administration.
