@@ -39,6 +39,8 @@
 * **Storyboard Guidelines:** Confirmed that storyboards must clearly indicate which user stories belong to which UI panels, and map how the screens connect.
 * **Sprint & Scrum Logistics:** Established a weekly sprint tracking process to log who is working on what, time spent, and completion dates. Future meetings will follow a scrum format (reviewing completed tasks and planning upcoming work).
 
+---
+
 ### Meeting 3 Notes
 10/22/2026
 
