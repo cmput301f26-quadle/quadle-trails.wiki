@@ -38,3 +38,20 @@
 * **Submission Formatting:** Clarified that all UI mockups and storyboards must be embedded directly as images into the GitHub Wiki (no external links allowed). 
 * **Storyboard Guidelines:** Confirmed that storyboards must clearly indicate which user stories belong to which UI panels, and map how the screens connect.
 * **Sprint & Scrum Logistics:** Established a weekly sprint tracking process to log who is working on what, time spent, and completion dates. Future meetings will follow a scrum format (reviewing completed tasks and planning upcoming work).
+
+### Meeting 3 Notes
+10/22/2026
+
+**Attendance:**
+- [x] Chitkarsh Rathi
+- [x] Zainab Saghir
+- [x] Ibrahim Shaikh
+- [x] Aarav Kapoor
+- [x] Neaz Mohammed Zahir
+- [x] Skanda Rajeeva Lochana
+
+* **TA Briefing & User Stories:** The TA clarified that we have the flexibility to modify our user stories if needed. We will show our progress to the TA next week to get feedback and know if anything needs to be changed before the deadline.
+* **Project Demo Logistics:** Confirmed that the official Part 3 Demo will take place during the lab session immediately following the project submission.
+* **Documentation & Wiki:** All project documentation (including Javadocs/code documentation) must be generated and properly maintained in the GitHub Wiki.
+* **Sprint Planning & Task Chart:** As per TA instructions, we will create a detailed planning chart tracking task assignments and estimated time for completion. This will be split into two sections: sprint planning for this week, and sprint planning for next week to keep the team organized.
+* **Workload Distribution:** Discussed and finalized the division of workload among team members for the upcoming sprints, officially assigning specific tasks and features to match the new planning chart structure.
