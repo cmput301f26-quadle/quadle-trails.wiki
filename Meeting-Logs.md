@@ -57,3 +57,22 @@
 * **Documentation & Wiki:** All project documentation (including Javadocs/code documentation) must be generated and properly maintained in the GitHub Wiki.
 * **Sprint Planning & Task Chart:** As per TA instructions, we will create a detailed planning chart tracking task assignments and estimated time for completion. This will be split into two sections: sprint planning for this week, and sprint planning for next week to keep the team organized.
 * **Workload Distribution:** Discussed and finalized the division of workload among team members for the upcoming sprints, officially assigning specific tasks and features to match the new planning chart structure.
+
+---
+
+### Meeting 4 Notes
+10/29/2026
+
+**Attendance:**
+- [x] Chitkarsh Rathi
+- [ ] Zainab Saghir *(Absent)*
+- [ ] Ibrahim Shaikh *(Absent)*
+- [ ] Aarav Kapoor *(Absent)*
+- [ ] Neaz Mohammed Zahir *(Absent)*
+- [ ] Skanda Rajeeva Lochana *(Absent)*
+
+* **Sprint Planning:** We need at least 2 distinct, detailed sprint plans separate from these meeting logs. The first will cover our initial planning and Zainab's skeleton setup, while the second will cover implementation for this week forward.
+* **User Story Buffer:** The TA recommended completing 31 user stories instead of 30. This creates a one-story safety buffer to prevent dropping a grade if a story fails during testing.
+* **Documentation & Testing:** We must continuously update CRC cards for all classes, ensure every class has written unit tests (critical for Part 3), and generate thorough KDocs.
+* **Wow Factor:** Discussed the "Wow Factor" requirements with the TA. Both the rolling lottery and matching algorithm concepts were approved as valid options as they're listed already on the official project page.
+* **Timeline:** Emphasized the urgency to finalize implementations, as we only have one week left until the deadline.
