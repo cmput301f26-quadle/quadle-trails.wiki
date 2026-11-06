@@ -43,4 +43,4 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 ### Project Part 3
 * **[Sprint Planning](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Sprint-Planning):** Weekly sprint plans with tasks, owners, time and completion dates.
 * **[Object-Oriented Analysis (CRC Cards)](https://github.com/cmput301f26-quadle/quadle-trails/wiki/CRC-Cards):** *(Updated for Part 3)* CRC cards defining our main system classes, what they are responsible for, and how they collaborate.
-* **[Product Backlog](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Product-Backlog-&-Project-Board):** *(Updated for Part 3)* Revised halfway set of 31 stories, with a status column marking which stories are done at this checkpoint.
+* [Product Backlog](https://github.com/orgs/cmput301f26-quadle/projects/2)
