@@ -66,4 +66,5 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 * **[Source code (main branch)](https://github.com/cmput301f26-quadle/quadle-trails/tree/main/Trails):** The Android app (Kotlin, Jetpack Compose, Firestore).
 * **[README](https://github.com/cmput301f26-quadle/quadle-trails/blob/main/readme.md):** How to set up and run the project.
 * **[Unit tests](https://github.com/cmput301f26-quadle/quadle-trails/tree/main/Trails/app/src/test/java/com/example/trails)** and **[UI (intent) tests](https://github.com/cmput301f26-quadle/quadle-trails/tree/main/Trails/app/src/androidTest/java/com/example/trails):** One test class per screen and logic file.
-* **[Pull requests](https://github.com/cmput301f26-quadle/quadle-trails/pulls?q=is%3Apr+is%3Amerged):** Every feature was merged through a reviewed pull request.
+* **[Pull Requests](https://github.com/cmput301f26-quadle/quadle-trails/pulls?q=is%3Apr+is%3Amerged):** Every feature was merged through a reviewed pull request.
+* **[UML](https://github.com/cmput301f26-quadle/quadle-trails/tree/main/doc):** UML Diagram inside docs/
