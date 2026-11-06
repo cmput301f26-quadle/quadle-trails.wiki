@@ -50,9 +50,9 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 | App policy and camping guidelines (policy screen done, guidelines in progress) | Zainab | 01.11.01 | | | In progress | |
 | Waitlist: join and leave from campsite details, rules agreement, owner's waitlist entrants list (PR #71) | Chitkarsh | 01.01.06, 01.02.01, 01.02.02, 02.09.01, 02.11.01 | | | Done | Nov 5 |
 | Shared top bar for all screens (PR #81) | Chitkarsh | App shell | | | Done | Nov 6 |
-| Campsite summary card and campsite details screen (PRs #72, #73) | Neaz | 01.01.04, 01.01.05 | | | Done | Nov 5 |
-| Search, filter and filtered list of campsites, with UI tests (PRs #79, #80) | Neaz | 01.01.01, 01.01.02, 01.01.03 | | | Done | Nov 6 |
-| Filter page updates, bug fixes and documentation (PRs #82, #83, #85) | Neaz | 01.01.02, 01.01.03 | | | Done | Nov 6 |
+| Campsite summary card and campsite details screen (PRs #72, #73) | Neaz | 01.01.04, 01.01.05 | 2h | 3h | Done | Nov 5 |
+| Search, filter and filtered list of campsites, with UI tests (PRs #79, #80) | Neaz | 01.01.01, 01.01.02, 01.01.03 | 2h | 3h | Done | Nov 6 |
+| Filter page updates, bug fixes and documentation (PRs #82, #83, #85) | Neaz | 01.01.02, 01.01.03 | 2h | 2h | Done | Nov 6 |
 | Lottery form rules, date helpers, date range sheet and sample lottery data | Skanda | 02.04.01, 02.04.03, 02.04.04 | | | Done | Nov 5 |
 | New lottery wizard, edit lottery, lottery details, delete an empty lottery, Lotteries tab on Hosting (PR #78) | Skanda | 02.04.01 – 02.04.07 | | | Done | Nov 6 |
 | Device identity, edit profile, delete profile, switch between admin / owner / entrant modes | Aarav | 01.09.01, 01.07.03, 01.08.01, 03.11.01 | | | In progress | |
