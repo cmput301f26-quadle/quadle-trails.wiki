@@ -33,14 +33,14 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 
 | Task | Owner | User stories | Est. time | Time spent | Status | Done on |
 |---|---|---|---|---|---|---|
-| Firestore campsite repository, campsite validation, and tests for the campsite model and fake repository | Ibrahim | 02.01.01 | | | Done | Nov 3 |
-| App-wide dark green theme from the Figma mockups (PR #63) | Ibrahim | — | | | Done | Nov 3 |
-| My Campsites list | Ibrahim | 02.03.01 | | | Done | Nov 4 |
-| Register and edit campsite form with tags (PR #65) | Ibrahim | 02.01.01, 02.01.03 | | | Done | Nov 4 |
-| View my campsite (PR #66) | Ibrahim | 02.01.04 | | | Done | Nov 4 |
-| Campsite promo photo upload and map pin (PRs #67, #68) | Ibrahim | 02.01.02 | | | Done | Nov 5 |
-| Availability calendar on the form and details page (PR #70) | Ibrahim | 02.01.02, 02.01.04 | | | Done | Nov 5 |
-| Store campsites in Firestore: document mapping, lazy Firebase start-up, no crash when a read is denied; the app keeps the fake campsites until lotteries also use Firestore (PR #87) | Ibrahim | 02.01.01 – 02.01.04 | | | Done | Nov 6 |
+| Campsite validation, and tests for the campsite model and fake repository | Ibrahim | 02.01.01 | 2 h | 2 h | Done | Nov 3 |
+| App-wide dark green theme from the Figma mockups (PR #63) | Ibrahim | — | 1 h | 1.5 h | Done | Nov 3 |
+| My Campsites list | Ibrahim | 02.03.01 | 2 h | 3 h | Done | Nov 4 |
+| Register and edit campsite form with tags (PR #65) | Ibrahim | 02.01.01, 02.01.03 | 3 h | 4 h | Done | Nov 4 |
+| View my campsite (PR #66) | Ibrahim | 02.01.04 | 2 h | 2.5 h | Done | Nov 4 |
+| Campsite map pin and promo photo picker; photo upload to Firebase Storage deferred to the final part (PRs #67, #68) | Ibrahim | 02.01.02 | 3 h | 4 h | Done | Nov 5 |
+| Availability calendar on the form and details page (PR #70) | Ibrahim | 02.01.02, 02.01.04 | 2 h | 3 h | Done | Nov 5 |
+| Store campsites in Firestore: document mapping, lazy Firebase start-up, no crash when a read is denied; the app keeps the fake campsites until lotteries also use Firestore (PR #87) | Ibrahim | 02.01.01 – 02.01.04 | 2 h | 3 h | Done | Nov 6 |
 | Bottom navigation bar with Figma icons, mode-based Home and Settings (PR #69) | Zainab | App shell | | | Done | Nov 5 |
 | Admin: browse campsites (PR #74) | Zainab | 03.04.01 | | | Done | Nov 5 |
 | Admin: browse profiles and view one profile (PR #75) | Zainab | 03.05.01 | | | Done | Nov 5 |
