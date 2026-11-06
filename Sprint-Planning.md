@@ -60,7 +60,13 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 | Lottery form rules, date helpers, date range sheet and sample lottery data | Skanda | 02.04.01, 02.04.03, 02.04.04 | | | Done | Nov 5 |
 | New lottery wizard, edit lottery, lottery details, delete an empty lottery, Lotteries tab on Hosting (PR #78) | Skanda | 02.04.01 – 02.04.07 | | | Done | Nov 6 |
 | UI tests for the lottery screens (PR #89) | Skanda | 02.04.01 – 02.04.07 | | | Done | Nov 6 |
-| Device identity (sample users with an in-app switcher; Welcome, Welcome back and Device profile screens), edit profile, delete profile, mode pill and switching between admin/owner/camper (PRs #91, #95) | Aarav | 01.09.01, 01.07.03, 01.08.01, 03.11.01 | | | Done | Nov 6 |
+| Device identity: sample users, Welcome, Welcome back and Device profile screens, Firebase anonymous sign-in provider (built, switched on in Part 4) (PR #91) | Aarav | 01.09.01 | 3 h | 5 h | Done | Nov 6 |
+| Edit profile: name, email and phone with validation, saved through UserRepository (PR #91) | Aarav | 01.07.03 | 2 h | 3 h | Done | Nov 6 |
+| Delete profile with confirmation dialog, also removes the user's waitlist entries (PR #91) | Aarav | 01.08.01 | 2 h | 2 h | Done | Nov 6 |
+| Mode pill and "Use Quadle as" sheet: switch between admin / owner / camper (PR #91) | Aarav | 03.11.01 | 2 h | 3 h | Done | Nov 6 |
+| Sample user switcher so the team and TA can test every role without changing code (PR #95) | Aarav | 01.09.01, 03.11.01 | 1 h | 1.5 h | Done | Nov 6 |
+| Unit and intent tests, KDoc and file headers for the profile code | Aarav | 01.09.01, 01.07.03, 01.08.01, 03.11.01 | 3 h | 4 h | Done | Nov 6 |
+| CRC cards for Identity, Profile & Roles | Aarav | — | 0.5 h | 1 h | Done | Nov 6 |
 | Code review: every pull request was reviewed and merged by another member | Whole team | — | | | Done | Ongoing |
 
 ### Sprint 2 review
