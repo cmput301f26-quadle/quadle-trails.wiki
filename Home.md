@@ -21,6 +21,8 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 * **[Meeting 2 Notes 10/15/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-2-notes)**
 * **[Meeting 3 Notes 10/22/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-3-notes)** 
 * **[Meeting 4 Notes 10/29/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-4-notes)**  
+* **[Meeting 5 Notes 11/05/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-5-notes)**  
+
 
 ---
 
@@ -29,10 +31,13 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 ### Project Part 1
 * **Team Setup:** Established the GitHub repository and finalized the team roster. See [`team.txt`](https://github.com/cmput301f26-quadle/quadle-trails/blob/main/doc/team.txt).
 
+---
+
 ### Project Part 2
 * **[Product Backlog](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Product-Backlog-&-Project-Board):** All user stories have been added to our GitHub Project Board. Each story has been estimated by size (story points) and assigned a risk level (low, medium, or high).
 * **[UI Mockups & Storyboards](https://github.com/cmput301f26-quadle/quadle-trails/wiki/UI-Mockups-&-Storyboards):** Visual diagrams showing the main user interface and the step-by-step transitions for our core features.
 * **[Object-Oriented Analysis (CRC Cards)](https://github.com/cmput301f26-quadle/quadle-trails/wiki/CRC-Cards):** CRC cards defining our main system classes, what they are responsible for, and how they collaborate.
+
 ---
 
 ### Project Part 3
