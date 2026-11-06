@@ -40,24 +40,25 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 | View my campsite (PR #66) | Ibrahim | 02.01.04 | | | Done | Nov 4 |
 | Campsite promo photo upload and map pin (PRs #67, #68) | Ibrahim | 02.01.02 | | | Done | Nov 5 |
 | Availability calendar on the form and details page (PR #70) | Ibrahim | 02.01.02, 02.01.04 | | | Done | Nov 5 |
+| Store campsites in Firestore: document mapping, lazy Firebase start-up, no crash when a read is denied; the app keeps the fake campsites until lotteries also use Firestore (PR #87) | Ibrahim | 02.01.01 – 02.01.04 | | | Done | Nov 6 |
 | Bottom navigation bar with Figma icons, mode-based Home and Settings (PR #69) | Zainab | App shell | | | Done | Nov 5 |
 | Admin: browse campsites (PR #74) | Zainab | 03.04.01 | | | Done | Nov 5 |
 | Admin: browse profiles and view one profile (PR #75) | Zainab | 03.05.01 | | | Done | Nov 5 |
 | Rate a campsite from the details page (PR #77) | Zainab | 01.13.01 | | | Done | Nov 6 |
+| Admin: remove a campsite, with its lotteries and waitlist entries (PR #84) | Zainab | 03.01.01 | | | Done | Nov 6 |
+| Admin: remove a profile, with the user's waitlist entries and campsites (PR #86) | Zainab | 03.02.01 | | | Done | Nov 6 |
+| App policy and camping guidelines (policy screen done, guidelines in progress) | Zainab | 01.11.01 | | | In progress | |
 | Waitlist: join and leave from campsite details, rules agreement, owner's waitlist entrants list (PR #71) | Chitkarsh | 01.01.06, 01.02.01, 01.02.02, 02.09.01, 02.11.01 | | | Done | Nov 5 |
 | Shared top bar for all screens (PR #81) | Chitkarsh | App shell | | | Done | Nov 6 |
 | Campsite summary card and campsite details screen (PRs #72, #73) | Neaz | 01.01.04, 01.01.05 | | | Done | Nov 5 |
 | Search, filter and filtered list of campsites, with UI tests (PRs #79, #80) | Neaz | 01.01.01, 01.01.02, 01.01.03 | | | Done | Nov 6 |
+| Filter page updates, bug fixes and documentation (PRs #82, #83, #85) | Neaz | 01.01.02, 01.01.03 | | | Done | Nov 6 |
 | Lottery form rules, date helpers, date range sheet and sample lottery data | Skanda | 02.04.01, 02.04.03, 02.04.04 | | | Done | Nov 5 |
 | New lottery wizard, edit lottery, lottery details, delete an empty lottery, Lotteries tab on Hosting (PR #78) | Skanda | 02.04.01 – 02.04.07 | | | Done | Nov 6 |
 | Device identity, edit profile, delete profile, switch between admin / owner / entrant modes | Aarav | 01.09.01, 01.07.03, 01.08.01, 03.11.01 | | | In progress | |
-| Admin: remove campsites | Zainab | 03.01.01 | | | In progress | |
-| Admin: remove profiles | Zainab | 03.02.01 | | | In progress | |
-| App policy and camping guidelines | Zainab | 01.11.01 | | | In progress | |
 | Code review: every pull request was reviewed and merged by another member | Whole team | — | | | Done | Ongoing |
 
 ### Sprint 2 review (in progress)
-- **Merged so far:** 25 user stories, plus the app shell (bottom navigation, theme and shared top bar).
-- **In progress:** 7 more stories (Aarav's identity and profile stories, plus Zainab's remove campsites, remove profiles and app policy), which brings the total to 32, above the 31-story target from Meeting 4.
+- **Merged so far:** 27 user stories, plus the app shell (bottom navigation, theme and shared top bar) and Firestore storage for campsites.
+- **In progress:** 5 more stories (Aarav's 4 identity and profile stories, and Zainab's app policy), which brings the total to 32, above the 31-story target from Meeting 4.
 - **Halfway stories not started yet:** 01.03.01, 01.03.02 (win and lose notifications), 01.04.01 (see dates after winning), 01.12.01 and 02.02.01 (QR codes), 02.05.01 (draw winners).
-
