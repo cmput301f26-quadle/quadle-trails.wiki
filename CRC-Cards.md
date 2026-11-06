@@ -2,7 +2,7 @@
 
 Initial object-oriented analysis of the most important anticipated classes for Quadle Trails. The cards match the screens and flows on the [UI Mockups & Storyboards](UI-Mockups-&-Storyboards) page.
 
-> Design note: users hold roles (composition) instead of subclassing `User`, so one person can be an entrant, an owner, and an admin at the same time. Role classes describe what a user is permitted to do; the domain classes below hold the data and behaviour. Controllers and data storage will be added during design, following MVC.
+> Design note: users hold a list of roles (the `Role` enum: `ENTRANT`, `OWNER`, `ADMIN`) instead of subclassing `User`, so one person can be an entrant, an owner, and an admin at the same time, and switch modes with the same profile. The EntrantRole, OwnerRole and AdminRole cards describe what each `Role` value permits; the domain classes below hold the data and behaviour. Each feature section lists its repositories, ViewModels and screens (MVVM).
 
 ## Terminology
 
@@ -18,34 +18,36 @@ The user stories and the app screens use slightly different words for the same t
 
 ---
 
+## Users and roles' down to just before the '---' above '## Campsites and availability', and paste this over it -->
+
 ## Users and roles
 
 <table>
 <tr><th colspan="2">User</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the device ID that identifies the person, so no username or password is needed</li><li>Recognise a returning device and load its existing profile</li><li>Know and update name, email, and phone number</li><li>Know the profile image, if one was uploaded</li><li>Know whether the person has opted out of notifications</li><li>Hold one or more roles, so one person can be an entrant, owner, and admin at once</li><li>Know which mode (camper, owner, or admin) is currently active; the user's data is the same in every mode</li><li>Support profile deletion, which also removes the user's waitlist entries and reservations</li><li>Can be removed by an admin, e.g. an owner who violates app policy</li></ul></td><td valign="top"><ul><li>Role</li><li>Image</li><li>Notification</li><li>WaitlistEntry</li><li>Reservation</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know the device ID that identifies the person, so no username or password is needed (also the Firestore document id)</li><li>Recognise a returning device and load its existing profile</li><li>Know the name, email, and optional phone number, and let the user update them</li><li>Know the profile image URL, if one was uploaded</li><li>Know whether the person has opted out of notifications</li><li>Hold one or more roles, so one person can be an entrant, owner, and admin at once</li><li>Know which mode (camper, owner, or admin) is currently active; the user's data is the same in every mode</li><li>Know when the profile was created</li><li>Support profile deletion, which also removes the user's waitlist entries (removing reservations is planned for Part 4)</li><li>Can be removed by an admin, e.g. an owner who violates app policy</li></ul></td><td valign="top"><ul><li>Role</li><li>Image</li><li>Notification</li><li>WaitlistEntry</li><li>Reservation</li></ul></td></tr>
 </table>
 
 <table>
-<tr><th colspan="2">Role (abstract)</th></tr>
+<tr><th colspan="2">Role (enum: <code>ENTRANT</code>, <code>OWNER</code>, <code>ADMIN</code>)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define the set of operations a user is permitted to perform</li><li>Let new roles be added without changing the User class</li></ul></td><td valign="top"><ul><li>User</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Name the roles a user can hold; shown in the app as Camper, Owner and Admin</li><li>Define the set of operations a user is permitted to perform, described in the EntrantRole, OwnerRole and AdminRole cards below</li><li>Let a user who holds several roles switch between them with the same profile (US 03.11.01)</li><li>Let new roles be added without changing the User class</li></ul></td><td valign="top"><ul><li>User</li><li>CurrentUser</li><li>ProfileViewModel</li></ul></td></tr>
 </table>
 
 <table>
-<tr><th colspan="2">EntrantRole (shown as "Camper" in the app)</th></tr>
+<tr><th colspan="2">EntrantRole: <code>Role.ENTRANT</code> (shown as "Camper" in the app)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Identify the user as an entrant</li><li>Permit entrant operations: searching and filtering campsites, scanning QR codes, joining or leaving lotteries, reserving or declining a win, cancelling, and rating</li><li>Associate the entrant with their lottery entries, reservations, ratings, and received notifications</li><li>View the app policy and guidelines</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>Reservation</li><li>Rating</li><li>Notification</li></ul></td></tr>
 </table>
 
 <table>
-<tr><th colspan="2">OwnerRole (shown as "Owner" / "Hosting" in the app)</th></tr>
+<tr><th colspan="2">OwnerRole: <code>Role.OWNER</code> (shown as "Owner" / "Hosting" in the app)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Identify the user as a campsite owner</li><li>Permit owner operations: registering and editing campsites, sharing QR codes, creating and editing lotteries, viewing waitlists, booked dates and reservations, rejecting reservations, and notifying or messaging entrants</li><li>Associate the owner with their campsites, lotteries, and sent notifications and messages</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Lottery</li><li>Reservation</li><li>Notification</li><li>Message</li></ul></td></tr>
 </table>
 
 <table>
-<tr><th colspan="2">AdminRole</th></tr>
+<tr><th colspan="2">AdminRole: <code>Role.ADMIN</code></th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Identify the user as an administrator</li><li>Permit moderation operations: browsing and removing campsites, profiles, and images, and removing owners who violate app policy</li><li>Review policy reports and either remove the owner or dismiss the reports</li><li>Review the logs of all notifications and of all owner-to-entrant messages</li><li>Allow switching to owner or camper mode with the same profile</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Image</li><li>Report</li><li>Notification</li><li>Message</li></ul></td></tr>
 </table>
@@ -264,5 +266,69 @@ The user stories and the app screens use slightly different words for the same t
 <tr><th colspan="2">Campsite screens (Hosting, Form, Owner details)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li><code>HostingScreen</code>: list the owner's campsites with search and an Add button</li><li><code>CampsiteFormScreen</code>: register or edit a campsite (details, open dates, map pin, tags, rules, cancellation policy)</li><li><code>OwnerCampsiteScreen</code>: show full campsite details, Edit and Create lottery, and the "now live" dialog after publishing</li><li>Stay stateless: draw the given state and pass user actions up to the ViewModel</li></ul></td><td valign="top"><ul><li>HostingViewModel</li><li>CampsiteFormViewModel</li><li>OwnerCampsiteViewModel</li><li>CampsiteMap</li><li>AvailabilityCalendar</li></ul></td></tr>
+</table>
+
+---
+
+## Identity, Profile & Roles Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">CurrentUser</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Know which user the whole app is acting as, and give every screen that user's device id</li><li>Establish the identity through a <code>DeviceIdProvider</code> on launch (US 01.09.01)</li><li>Delete the identity and end the session after a profile is deleted (US 01.08.01)</li><li>Run the app as one of the sample users so every role can be tested without changing code</li></ul></td><td valign="top"><ul><li>DeviceIdProvider</li><li>TestUsers</li><li>IdentityViewModel</li><li>ProfileViewModel</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">DeviceIdProvider (Interface) / FixedDeviceIdProvider / FirebaseDeviceIdProvider</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define where the device identity comes from: read it, make sure one exists, and delete it</li><li><code>FixedDeviceIdProvider</code>: return one fixed id, used for sample users and tests</li><li><code>FirebaseDeviceIdProvider</code>: sign in anonymously with Firebase so the device gets an id with no username or password (switched on in Part 4)</li><li>Mask the id for display, e.g. <code>QD-••••-7A2F</code></li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>FirebaseAuth</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">UserRepository (Interface)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe all profiles, or one profile by device id</li><li>Get and save a profile</li><li>Update only name, email and phone, never roles (US 01.07.03)</li><li>Change the active mode, only to a role the user holds (US 03.11.01)</li><li>Delete a profile, by the user (US 01.08.01) or by an admin (US 03.02.01)</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>FakeUserRepository</li><li>FirestoreUserRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FirestoreUserRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Implement <code>UserRepository</code> with the Firestore <code>users</code> collection, one document per device id</li><li>Stream profiles in real time and remove listeners when the flow is cancelled</li><li>Write only the changed fields, so roles are never overwritten by a profile edit</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>User</li><li>Collections</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FakeUserRepository / TestUsers</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Implement <code>UserRepository</code> in memory so the app and tests run without a server</li><li>Start from sample users: Priya Sharma (Camper), Daniel Whitehorse (Owner and Camper), Morgan Lee (Admin, Owner and Camper)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>User</li><li>AppContainer</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">IdentityViewModel / IdentityGate</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Establish the device identity before the app is shown, with retry on failure (US 01.09.01)</li><li>Show Welcome for a new device or Welcome back for a recognised one, then open the app</li><li>Restart the app as the new user when the identity changes</li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>ProfileViewModel</li><li>Profile screens</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ProfileUiState (Sealed State Hierarchy)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Represent the screen state: <code>Loading</code>, <code>NoProfile</code>, <code>Loaded</code>, <code>Deleted</code>, <code>Error</code></li><li>Hold the edit form and validate it: name and email required, valid email, phone empty or 7 to 15 digits</li><li>Track saving, deleting and mode switching</li><li>Work out which modes a user may switch to</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>ProfileViewModel</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ProfileViewModel</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load the current user's profile and expose <code>ProfileUiState</code></li><li>Validate and save edits to name, email and phone (US 01.07.03)</li><li>Delete the profile after confirmation: remove waitlist entries, then the profile, then the identity (US 01.08.01)</li><li>Switch the active mode to another held role (US 03.11.01)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>CurrentUser</li><li>ProfileUiState</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Profile screens (Welcome, Welcome back, Device profile, Profile, Profile deleted)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Welcome / Welcome back: greet the device and show its identifier (US 01.09.01)</li><li>Device profile: explain no sign-in is needed, link to Profile and App policy, and show the sample user switcher</li><li>Profile: edit name, email and phone, save, and delete with a confirmation dialog (US 01.07.03, 01.08.01)</li><li>Profile deleted: offer Browse Campsites or Set Up New Profile</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>ModePill</li><li>CurrentUser</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ModePill / ChooseModeScreen ("Use Quadle as")</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show the current mode as a coloured pill (Admin, Owner or Camper)</li><li>Open a sheet listing only the roles the user holds, mark the current one, and switch with "Switch to …" (US 03.11.01)</li><li>After switching, open that mode's home screen</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>Role</li><li>TrailsApp navigation</li></ul></td></tr>
 </table>
 
