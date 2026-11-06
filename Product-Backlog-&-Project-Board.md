@@ -14,7 +14,7 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 - **Moved to Part 4:** US 01.03.01, 01.03.02 (win and lose notifications), US 01.04.01 (see dates after winning), US 01.12.01, 02.02.01 (QR codes), and US 02.05.01 (automatic draw). The draw and notifications depend on each other and on Firestore lotteries, so we will build them together in Part 4.
 - **Moved into the halfway set:** US 01.01.01–01.01.03 (search and filter), US 01.11.01 (app policy), US 01.13.01 (rating), US 02.04.06 (update a lottery), and US 02.11.01 (rules agreement), which were finished early.
 
-**Status (Done / Awaiting merge / Not started).** Progress of each story at the Project Part 3 checkpoint. Done means merged into `main`; Awaiting merge means the code and tests are written on a feature branch and the pull request has not been merged yet.
+**Status (Done / Not started).** Progress of each story at the Project Part 3 checkpoint. Done means the story, with its tests, is merged into `main`. All 31 halfway stories are done.
 
 **Totals:** 60 stories, 159 points. Halfway: 31 stories, 74 points (was 30 stories, 80 points before the Nov 6 revision).
 
@@ -41,11 +41,11 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 | 17 | US 01.06.02 View a list of my past reservations | 1 | Low | No | Not started |
 | 18 | US 01.07.01 Cancel my campsite reservation | 3 | Medium | No | Not started |
 | 19 | US 01.07.02 Receive confirmation of my campsite cancellation by notification or downloadable CSV | 2 | Low | No | Not started |
-| 20 | US 01.07.03 Update my personal information, such as name, email, and phone number, on my profile | 2 | Low | Yes | Awaiting merge |
-| 21 | US 01.08.01 Delete my profile | 3 | Medium | Yes | Awaiting merge |
-| 22 | US 01.09.01 Be identified by my device, so that I do not have to use a username and password | 3 | High | Yes | Awaiting merge |
+| 20 | US 01.07.03 Update my personal information, such as name, email, and phone number, on my profile | 2 | Low | Yes | Done |
+| 21 | US 01.08.01 Delete my profile | 3 | Medium | Yes | Done |
+| 22 | US 01.09.01 Be identified by my device, so that I do not have to use a username and password | 3 | High | Yes | Done |
 | 23 | US 01.10.01 Opt out of receiving notifications | 1 | Low | No | Not started |
-| 24 | US 01.11.01 See the app policy and guidelines | 1 | Low | Yes | Awaiting merge |
+| 24 | US 01.11.01 See the app policy and guidelines | 1 | Low | Yes | Done |
 | 25 | US 01.12.01 View campsite details by scanning the promotional QR code | 3 | High | No | Not started |
 | 26 | US 01.13.01 Give a rating for a campsite | 3 | Low | Yes | Done |
 | 27 | US 02.01.01 Register my campsite with the app | 3 | High | Yes | Done |
@@ -80,5 +80,5 @@ All 60 user stories for the campsite lottery reservation app, listed in user sto
 | 56 | US 03.06.01 Browse uploaded images so I can remove them if necessary | 3 | Low | No | Not started |
 | 57 | US 03.07.01 Remove campsite owners that violate app policy | 3 | Medium | No | Not started |
 | 58 | US 03.08.01 Review logs of all notifications | 2 | Low | No | Not started |
-| 59 | US 03.11.01 Be a campsite owner and/or entrant with my admin profile | 3 | High | Yes | Awaiting merge |
+| 59 | US 03.11.01 Be a campsite owner and/or entrant with my admin profile | 3 | High | Yes | Done |
 | 60 | US 03.12.01 Review logs of all messages from campsite owners to entrants who reserved their campsite | 2 | Low | No | Not started |
