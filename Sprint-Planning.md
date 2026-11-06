@@ -66,5 +66,6 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 ### Sprint 2 review
 - **Merged:** 32 user stories, above the 31-story target from Meeting 4, plus the app shell (bottom navigation, theme, shared top bar, admin home).
 - **Storage:** campsites, lotteries and waitlists now use Firestore; users and ratings still use the fake repositories (Firestore versions planned for Part 4).
+- **Identity:** the app runs as sample users (Priya Sharma as Camper, Daniel Whitehorse as Owner, Morgan Lee as Admin), switched in the app from Settings → Profile → Device profile. Firebase anonymous sign-in is built and will be switched on in Part 4, together with storing users in Firestore.
 - **Still in review:** KDoc and header updates for the waitlist code.
 - **Halfway stories not started yet (moved to Part 4):** 01.03.01, 01.03.02 (win and lose notifications), 01.04.01 (see dates after winning), 01.12.01 and 02.02.01 (QR codes), 02.05.01 (draw winners).
