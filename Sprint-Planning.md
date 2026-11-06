@@ -60,7 +60,7 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 | Lottery form rules, date helpers, date range sheet and sample lottery data | Skanda | 02.04.01, 02.04.03, 02.04.04 | | | Done | Nov 5 |
 | New lottery wizard, edit lottery, lottery details, delete an empty lottery, Lotteries tab on Hosting (PR #78) | Skanda | 02.04.01 – 02.04.07 | | | Done | Nov 6 |
 | UI tests for the lottery screens (PR #89) | Skanda | 02.04.01 – 02.04.07 | | | Done | Nov 6 |
-| Device identity (sample users with an in-app switcher; Welcome, Welcome back and Device profile screens), edit profile, delete profile, mode pill and switching between admin/owner / camper (PRs #91, #95) | Aarav | 01.09.01, 01.07.03, 01.08.01, 03.11.01 | | | Done | Nov 6 |
+| Device identity (sample users with an in-app switcher; Welcome, Welcome back and Device profile screens), edit profile, delete profile, mode pill and switching between admin/owner/camper (PRs #91, #95) | Aarav | 01.09.01, 01.07.03, 01.08.01, 03.11.01 | | | Done | Nov 6 |
 | Code review: every pull request was reviewed and merged by another member | Whole team | — | | | Done | Ongoing |
 
 ### Sprint 2 review
