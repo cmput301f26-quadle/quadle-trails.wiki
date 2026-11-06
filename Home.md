@@ -34,3 +34,6 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 * **[UI Mockups & Storyboards](https://github.com/cmput301f26-quadle/quadle-trails/wiki/UI-Mockups-&-Storyboards):** Visual diagrams showing the main user interface and the step-by-step transitions for our core features.
 * **[Object-Oriented Analysis (CRC Cards)](https://github.com/cmput301f26-quadle/quadle-trails/wiki/CRC-Cards):** CRC cards defining our main system classes, what they are responsible for, and how they collaborate.
 ---
+
+### Project Part 3
+* **[Sprint Planning](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Sprint-Planning):** Weekly sprint plans with tasks, owners, time and completion dates.
