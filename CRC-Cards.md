@@ -195,3 +195,74 @@ The user stories and the app screens use slightly different words for the same t
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Display campsite rules, quiet hours, and cancellation policies to the entrant</li><li>Render mandatory acknowledgment checkbox ("I have read and agree to follow these campsite rules")</li><li>Communicate checkbox state toggles back to the controller</li><li>Prevent entrant from proceeding to join the lottery until rules are accepted</li></ul></td><td valign="top"><ul><li>Campsite</li><li>WaitlistViewModel</li></ul></td></tr>
 </table>
+
+---
+
+## Campsite Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">CampsiteRepository (Interface)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define real-time observation of all campsites, an owner's campsites, and a single campsite by ID</li><li>Fetch one campsite once by ID</li><li>Save a new or edited campsite and return its ID</li><li>(Planned, final part) Upload a campsite photo and return its stored URL</li><li>Let screens and ViewModels depend only on this interface, so the fake and Firestore versions can be swapped</li></ul></td><td valign="top"><ul><li>Campsite</li><li>FakeCampsiteRepository</li><li>FirestoreCampsiteRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FirestoreCampsiteRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> using the Firestore <code>campsites</code> collection</li><li>Stream live updates with snapshot listeners and Kotlin callback flows, removing listeners when the flow is cancelled</li><li>Query an owner's campsites by <code>ownerId</code></li><li>Create a new document ID for a new campsite, or overwrite the existing document on edit</li><li>Start Firebase lazily so JVM unit tests never touch it</li><li>On a Firestore error, log it and emit an empty result instead of crashing the app</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>CampsiteDocument</li><li>Campsite</li><li>Firebase Firestore</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CampsiteDocument (Firestore mapping)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Convert a Campsite into a Firestore map (every field except the ID, which is the document ID)</li><li>Store availability as a list of <code>{start, end}</code> timestamps</li><li>Rebuild a Campsite from a Firestore document, falling back to defaults for missing or mistyped fields</li></ul></td><td valign="top"><ul><li>Campsite</li><li>FirestoreCampsiteRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FakeCampsiteRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> in memory with sample campsites for development and tests</li><li>Assign IDs to new campsites and replace existing ones on edit</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>Campsite</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AppContainer</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Create one shared instance of each repository for the whole app</li><li>Choose the fake or Firestore implementation in one place, so no screen changes when the data source changes</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>UserRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">HostingViewModel</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe the current owner's campsites and lotteries (US 02.03.01)</li><li>Filter campsites by the search query (name or location)</li><li>Mark which campsites are in an active lottery and count them</li><li>Expose <code>HostingUiState</code> to the screen</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>CurrentUser</li><li>HostingScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CampsiteFormViewModel / CampsiteFormFields</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Hold the register/edit form text as typed (US 02.01.01, 02.01.02, 02.01.03)</li><li>Prefill the form from an existing campsite when editing</li><li>Convert the form into a Campsite and show per-field errors from validation</li><li>Save through the repository and report success (with the new ID) or failure</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>Campsite</li><li>Availability</li><li>CampsiteFormScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">OwnerCampsiteViewModel</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe one campsite and its active lottery for the owner's details page (US 02.01.04)</li><li>Expose loading, not-found and loaded states</li><li>Format coordinates, open dates and rating for display</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>OwnerCampsiteScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CampsiteMap (Map service)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show a campsite's pin on a map using osmdroid with MapTiler tiles</li><li>Let the owner tap to drop or move the pin in a picker dialog</li><li>Build tile URLs from the MapTiler key and show the required map attribution</li></ul></td><td valign="top"><ul><li>Campsite</li><li>CampsiteFormScreen</li><li>OwnerCampsiteScreen</li><li>MapTiler</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AvailabilityCalendar</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show a month calendar and let the owner tap days to mark them open or closed</li><li>Move between months</li><li>Show the open dates read-only on the owner's details page</li></ul></td><td valign="top"><ul><li>Availability</li><li>CampsiteFormScreen</li><li>OwnerCampsiteScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Campsite screens (Hosting, Form, Owner details)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li><code>HostingScreen</code>: list the owner's campsites with search and an Add button</li><li><code>CampsiteFormScreen</code>: register or edit a campsite (details, open dates, map pin, tags, rules, cancellation policy)</li><li><code>OwnerCampsiteScreen</code>: show full campsite details, Edit and Create lottery, and the "now live" dialog after publishing</li><li>Stay stateless: draw the given state and pass user actions up to the ViewModel</li></ul></td><td valign="top"><ul><li>HostingViewModel</li><li>CampsiteFormViewModel</li><li>OwnerCampsiteViewModel</li><li>CampsiteMap</li><li>AvailabilityCalendar</li></ul></td></tr>
+</table>
+
