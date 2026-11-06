@@ -14,8 +14,8 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 | Choose the 30 halfway stories and split them by category (Discovery, Campsite management, Lottery, Waitlist, Identity/Profile, App shell & Admin) | Whole team | | | Done | Oct 22 (Meeting 3) |
 | Build the project skeleton: Kotlin + Jetpack Compose app, theme, data models from the CRC cards, repository interfaces with fake versions and sample data, `AppContainer`, navigation split per package, placeholder screens with an owner header on every file | Zainab | 4 h | 6 h | Done | Oct 26 |
 | Align the skeleton with the wiki (class names match the CRC cards, screens match the storyboards) | Zainab | 1 h | 1 h | Done | Oct 26 |
-| Review and merge the skeleton (PR #61) | Chitkarsh | | | Done | Oct 27 |
-| Meet the TA: sprint plans, aim for 31 stories as a buffer, approve the wow factor options | Chitkarsh | | | Done | Oct 29 (Meeting 4) |
+| Review and merge the skeleton (PR #61) | Chitkarsh | 0.5 h | 0.5 h | Done | Oct 27 |
+| Meet the TA: sprint plans, aim for 31 stories as a buffer, approve the wow factor options | Chitkarsh | 1 h | 1 h | Done | Oct 29 (Meeting 4) |
 | Pull the skeleton, create a feature branch and read their own package before Sprint 2 | Each member | | | Done | Nov 1 |
 
 ### Sprint 1 review
@@ -50,10 +50,10 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 | App policy and camping guidelines screens (PRs #88, #92) | Zainab | 01.11.01 | 1 h | 1.5 h | Done | Nov 6 |
 | App shell polish: admin home with live counts, empty Notifications / Messages tabs, shared top bar on admin screens (PR #92) | Zainab | App shell | 1.5 h | 1 h | Done | Nov 6 |
 | Sprint Planning wiki page and backlog updates | Zainab | — | 1 h | 1 h | Done | Nov 6 |
-| Waitlist: join and leave from campsite details, rules agreement, owner's waitlist entrants list (PR #71) | Chitkarsh | 01.01.06, 01.02.01, 01.02.02, 02.09.01, 02.11.01 | | | Done | Nov 5 |
-| Shared top bar for all screens (PR #81) | Chitkarsh | App shell | | | Done | Nov 6 |
-| Waitlist screen loads entries from Firestore (PR #90) | Chitkarsh | 01.02.01, 02.09.01 | | | Done | Nov 6 |
-| KDoc, descriptions and file headers for the waitlist code | Chitkarsh | — | | | In review | |
+| Waitlist: join and leave from campsite details, rules agreement, owner's waitlist entrants list (PR #71) | Chitkarsh | 01.01.06, 01.02.01, 01.02.02, 02.09.01, 02.11.01 | 15 h | 19 h | Done | Nov 5 |
+| Shared top bar for all screens (PR #81) | Chitkarsh | App shell | 0.5 h | 0.75 h | Done | Nov 6 |
+| Waitlist screen loads entries from Firestore (PR #90) | Chitkarsh | 01.02.01, 02.09.01 | 2 h | 2 h | Done | Nov 6 |
+| KDoc, descriptions and file headers for the waitlist code | Chitkarsh | — | 0.5 h | 0.5 h | Done | Nov 6 |
 | Campsite summary card and campsite details screen (PRs #72, #73) | Neaz | 01.01.04, 01.01.05 | 2h | 3h | Done | Nov 5 |
 | Search, filter and filtered list of campsites, with UI tests (PRs #79, #80) | Neaz | 01.01.01, 01.01.02, 01.01.03 | 2h | 3h | Done | Nov 6 |
 | Filter page updates, bug fixes and documentation (PRs #82, #83, #85) | Neaz | 01.01.02, 01.01.03 | 2h | 2h | Done | Nov 6 |
