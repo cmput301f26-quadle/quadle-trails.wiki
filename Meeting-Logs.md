@@ -76,3 +76,21 @@
 * **Documentation & Testing:** We must continuously update CRC cards for all classes, ensure every class has written unit tests (critical for Part 3), and generate thorough KDocs.
 * **Wow Factor:** Discussed the "Wow Factor" requirements with the TA. Both the rolling lottery and matching algorithm concepts were approved as valid options as they're listed already on the official project page.
 * **Timeline:** Emphasized the urgency to finalize implementations, as we only have one week left until the deadline.
+
+---
+
+### Meeting 5 Notes
+11/05/2026
+
+**Attendance:**
+- [x] Ibrahim Shaikh
+- [x] Aarav Kapoor
+- [x] Neaz Mohammed Zahir
+- [ ] Chitkarsh Rathi *(Absent)*
+- [ ] Zainab Saghir *(Absent)*
+- [ ] Skanda Rajeeva Lochana *(Absent)*
+
+* **Sprint Planning Updates:** Updated the sprint planning documentation to clearly define Week 1 and Week 2 dates, detailing exactly what tasks and goals were accomplished during each specific week.
+* **User Story Verification:** Everyone must manually test their own implementations. Members are required to go through every single user story they own and verify that it actually works end-to-end before submission (several members have already completed their self-testing).
+* **Documentation (KDocs):** A reminder that after everyone pulls everything together for the final merge, we must generate the required KDocs for the entire combined codebase.
+* **CRC Cards & System Design:** We need to keep updating our CRC cards as the code changes, ensuring that our object-oriented documentation perfectly matches the final implementation and any ongoing feedback is addressed.
