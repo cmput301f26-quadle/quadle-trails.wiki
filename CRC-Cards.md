@@ -18,7 +18,6 @@ The user stories and the app screens use slightly different words for the same t
 
 ---
 
-## Users and roles' down to just before the '---' above '## Campsites and availability', and paste this over it -->
 
 ## Users and roles
 
@@ -332,3 +331,133 @@ The user stories and the app screens use slightly different words for the same t
 <tr><td valign="top"><ul><li>Show the current mode as a coloured pill (Admin, Owner or Camper)</li><li>Open a sheet listing only the roles the user holds, mark the current one, and switch with "Switch to …" (US 03.11.01)</li><li>After switching, open that mode's home screen</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>Role</li><li>TrailsApp navigation</li></ul></td></tr>
 </table>
 
+
+---
+
+## Admin Moderation Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">AdminRemoval</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Work out what removing a campsite would delete (<code>campsiteImpact</code>): the lotteries that only cover this campsite and their waitlist entries</li><li>Remove a campsite (<code>removeCampsite</code>, US 03.01.01): delete every lottery that only covers it together with its waitlist entries, take it out of lotteries shared with other campsites, then delete the campsite</li><li>Work out what removing a profile would delete (<code>profileImpact</code>): the user's campsites and lottery entries</li><li>Remove a profile (<code>removeProfile</code>, US 03.02.01): remove the user's campsites, delete their waitlist entries in every lottery, then delete the user</li><li>Refuse to remove a missing campsite or user, and stop an admin from removing their own profile</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>User</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AdminHomeViewModel / AdminHomeUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe the current admin, all campsites and all users</li><li>Build the greeting for the time of day ("Good morning / afternoon / evening, &lt;first name&gt;") with <code>greeting(hour)</code></li><li>Provide live counts for the Campsites and Profiles tiles (<code>buildAdminHomeState</code>)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>CampsiteRepository</li><li>CurrentUser</li><li>AdminHomeScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AdminCampsitesViewModel / AdminCampsitesUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe every campsite and every user (US 03.04.01)</li><li>Pair each campsite with its owner's name, and filter the list by a search on campsite name, location or owner</li><li>Provide the list subtitle and count line (<code>buildAdminCampsitesState</code>, <code>adminCampsiteSubtitle</code>, <code>adminCampsiteCountLine</code>)</li><li>Keep the current search text</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>Campsite</li><li>User</li><li>AdminCampsitesScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AdminCampsiteViewModel / AdminCampsiteUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load one campsite by id and report Loading, NotFound or Loaded</li><li>Provide the owner's name, rating label and the lottery and entry counts that removal would delete</li><li>Build the "Remove campsite?" message with correct plurals (<code>removeCampsiteMessage</code>)</li><li>Track the removal state (confirming, removing, error) and run the removal through <code>AdminRemoval</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>AdminRemoval</li><li>AdminCampsiteScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AdminProfilesViewModel / AdminProfilesUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe every user and every campsite (US 03.05.01)</li><li>Filter profiles by search text and by role chip (All, Owners, Entrants, Admins)</li><li>Work out each user's main role, display name, initials and subtitle (e.g. "Owner · 2 campsites")</li><li>Keep the current search text and filter</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>CampsiteRepository</li><li>User</li><li>Role</li><li>AdminProfilesScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AdminProfileViewModel / AdminProfileUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load one user profile by device id and report Loading, NotFound or Loaded</li><li>Provide role labels, email and joined date, phone, campsite count and lottery entry count</li><li>Know whether the profile is the admin's own (<code>isSelf</code>), so the Remove button is hidden on it</li><li>Build the "Remove profile?" message (<code>removeProfileMessage</code>), track the removal state and run the removal through <code>AdminRemoval</code></li></ul></td><td valign="top"><ul><li>UserRepository</li><li>CampsiteRepository</li><li>WaitlistRepository</li><li>CurrentUser</li><li>AdminRemoval</li><li>AdminProfileScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Admin screens (Admin home, Campsites, Campsite, Profiles, Profile) and AdminRemoveDialog</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show the admin home with the greeting and the Campsites and Profiles tiles</li><li>Show the searchable campsite and profile lists; tapping an item opens its admin page by id</li><li>Show one campsite or profile with a muted red Remove button</li><li>Ask for confirmation in a shared "Remove …?" dialog (Cancel / Remove), disable both buttons while removing, and go back to the list once removed</li><li>Use the shared top bar and keep every screen's content stateless so it can be tested with intent tests</li></ul></td><td valign="top"><ul><li>AdminHomeViewModel</li><li>AdminCampsitesViewModel</li><li>AdminCampsiteViewModel</li><li>AdminProfilesViewModel</li><li>AdminProfileViewModel</li><li>TrailsTopBar</li><li>AdminRoutes</li></ul></td></tr>
+</table>
+
+---
+
+## Ratings Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">RatingRepository (Interface) / FakeRatingRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe all ratings for a campsite in real time</li><li>Get one user's rating for a campsite</li><li>Save a rating, replacing the same user's earlier rating for that campsite (one rating per user per campsite)</li><li>Fake version: keep ratings in memory, seeded with sample ratings, for development and tests</li></ul></td><td valign="top"><ul><li>Rating</li><li>Campsite</li><li>AppContainer</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">RatingLogic (RatingStats)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Work out a campsite's average score and number of ratings (<code>ratingStats</code>)</li><li>Decide who may rate (<code>canRate</code>): any identified user except the campsite's owner</li><li>Check that a score is between 1 and 5</li><li>Give each score its label (1 Poor, 2 Fair, 3 Good, 4 Great, 5 Excellent) and summary ("4 out of 5 · Great")</li></ul></td><td valign="top"><ul><li>Rating</li><li>Campsite</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">RatingSubmitter</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Submit a user's rating (US 01.13.01): reject an invalid score, a missing campsite or the campsite's owner</li><li>Trim the review and cut it to the maximum length</li><li>Save the rating, then recalculate the campsite's average and count from all its ratings</li><li>Save the campsite with only <code>ratingAverage</code> and <code>ratingCount</code> changed, so the details screen updates live</li></ul></td><td valign="top"><ul><li>RatingRepository</li><li>CampsiteRepository</li><li>RatingLogic</li><li>Rating</li><li>Campsite</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">RatingSectionViewModel / RatingSectionUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe the campsite and the current user's existing rating</li><li>Know whether the user can rate, and hold the draft score and review</li><li>Open and close the rating sheet, and handle star taps and review typing</li><li>Submit through <code>RatingSubmitter</code> and report submitting, success ("Thanks for your rating") or an error</li></ul></td><td valign="top"><ul><li>RatingSubmitter</li><li>RatingRepository</li><li>CampsiteRepository</li><li>CurrentUser</li><li>RatingSection</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">RatingSection (Component)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Appear inside the campsite details screen, called with only the campsite id</li><li>Show "Rate this campsite", or the user's own rating with "Edit rating", and hide itself for the campsite's owner</li><li>Open a bottom sheet with 5 tappable stars, the score summary, an optional review with a character counter, and Submit / Cancel</li></ul></td><td valign="top"><ul><li>RatingSectionViewModel</li><li>CampsiteDetailsScreen</li></ul></td></tr>
+</table>
+
+---
+
+## App Policy Feature (UI)
+
+<table>
+<tr><th colspan="2">PolicyCard / PolicyContent</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Hold the title and body text of one policy or guideline card</li><li>Provide the 4 App policy cards (lottery entry, being selected, device-linked profile, campsite rules and cancellation)</li><li>Provide the 3 Camping guideline cards (respect fellow campers, leave no trace, camp safely)</li></ul></td><td valign="top"><ul><li>PolicyScreen</li><li>GuidelinesScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">PolicyScreen / GuidelinesScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show the App policy ("Using Quadle") from Settings (US 01.11.01)</li><li>Open the Camping guidelines ("Leave it better") with the emergency note</li><li>Go back to Settings or to the App policy, keeping the Settings tab highlighted</li></ul></td><td valign="top"><ul><li>PolicyCard</li><li>SettingsScreen</li><li>AdminRoutes</li><li>TrailsTopBar</li></ul></td></tr>
+</table>
+
+---
+
+## App Shell & Navigation
+
+<table>
+<tr><th colspan="2">TrailsApp</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Be the root of the UI: pick the start screen from the user's active mode (camper, owner or admin)</li><li>Host the navigation graph and the bottom bar in one Scaffold, and pass the screen insets correctly</li><li>Send the user to the right Home after a mode switch (<code>goToHomeFor</code>)</li></ul></td><td valign="top"><ul><li>BottomNavTab</li><li>BottomBar</li><li>AppNavGraph</li><li>User</li><li>Role</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">BottomNavTab (Enum)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define the 4 tabs: Home, Notifications, Messages, Settings</li><li>Give the Home route for each mode (<code>homeRouteFor</code>): Browse for campers, Hosting for owners, Admin home for admins</li><li>Give the route behind each tab (<code>routeFor</code>) and work out which tab is selected for any screen (<code>selectedTab</code>)</li></ul></td><td valign="top"><ul><li>Role</li><li>ShellRoutes</li><li>AdminRoutes</li><li>TrailsApp</li><li>BottomBar</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">BottomBar</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Draw the 4 icon-only tabs from the Figma designs in TrailGreen, with the unselected tabs dimmed</li><li>Report which tab was tapped</li><li>Give each tab a content description for accessibility</li></ul></td><td valign="top"><ul><li>BottomNavTab</li><li>TrailsApp</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Navigation routes (AdminRoutes, ShellRoutes, per-package nav graphs)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Keep each team area's routes in its own file, so members don't edit the same file</li><li>Pass only ids in routes (e.g. <code>admin_campsite/{campsiteId}</code>); the destination screen loads its own data</li><li>Register each area's screens in the shared app navigation graph</li></ul></td><td valign="top"><ul><li>AppNavGraph</li><li>TrailsApp</li><li>Admin screens</li><li>Shell screens</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Shell screens (Settings, Notifications, Messages)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Settings: link to the user's profile and to the App policy &amp; guidelines</li><li>Notifications and Messages: show an empty state until notification and message lists are built (Part 4)</li></ul></td><td valign="top"><ul><li>ProfileRoutes</li><li>AdminRoutes</li><li>TrailsTopBar</li></ul></td></tr>
+</table>
