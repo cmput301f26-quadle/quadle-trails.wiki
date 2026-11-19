@@ -14,6 +14,7 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 | Ibrahim Shaikh | ishaikh1 | [ibr2309](https://github.com/ibr2309) |
 | Aarav Kapoor | aarav4 | [aarav-kapoor-cs](https://github.com/aarav-kapoor-cs) |
 | Neaz Mohammed Zahir | neazmoha | [NeazMZ06](https://github.com/NeazMZ06) |
+| Kasey Chuang | huitzu | [kcstarlight7](https://github.com/kcstarlight7) |
 
 ---
 ## Meeting Logs
