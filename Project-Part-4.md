@@ -11,7 +11,7 @@ This page is our plan for the final release (Project Part 4). It covers:
 
 Everything here is based on the [Product Backlog](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Product-Backlog-&-Project-Board) and on the code on `main` as of Nov 20, 2026, including the "Outstanding issues" written at the top of every file.
 
-**Welcome to our new team member, Tina!** Her part of the plan is under [Tina: getting started](#tina-getting-started).
+**Welcome to our new team member, Kasey!** Her part of the plan is under [Tina: getting started](#tina-getting-started).
 
 ---
 
@@ -98,7 +98,7 @@ The 35 remaining stories fall into 7 features. Together they complete the app's 
 - **US 02.10.02** Owners see every notification they have sent.
 - Aarav builds the **`Notification`** model and **`NotificationRepository`**, and fills the **Notifications tab** (which shows an empty state today).
 
-### 4. My reservations (Tina): 13 points
+### 4. My reservations (Kasey): 13 points
 - **US 01.05.01** Get a confirmation once a reservation is made.
 - **US 01.06.01 / 01.06.02** See my active and past reservations (storyboard Scenario 4).
 - **US 01.07.01** Cancel a reservation, following the campsite's cancellation policy.
@@ -181,9 +181,9 @@ Stories marked *(new)* were added to the backlog for Part 4.
 | | | | **Total** | **13** | |
 | | | | **All members: 35 stories** | **102** | |
 
-**Why this split:** each person's stories are related to each other and to the code they built in Part 3, and everyone has 13 to 16 points. Skanda's 13 points include the 8-point draw, the riskiest story left, and he also leads the wow factor. Tina, who is new, has the lowest-risk set.
+**Why this split:** each person's stories are related to each other and to the code they built in Part 3, and everyone has 13 to 16 points. Skanda's 13 points include the 8-point draw, the riskiest story left, and he also leads the wow factor. Kasey, who is new, has the lowest-risk set.
 
-**Points per member:** Skanda 13 · Chitkarsh 15 · Aarav 15 · Ibrahim 14 · Neaz 16 · Zainab 16 · Tina 13.
+**Points per member:** Skanda 13 · Chitkarsh 15 · Aarav 15 · Ibrahim 14 · Neaz 16 · Zainab 16 · Kasey 13.
 
 ### Part 3 gaps to close
 
