@@ -172,7 +172,7 @@ Stories marked *(new)* were added to the backlog for Part 4.
 | | | US 03.09.01 *(new)* | Remove campsite ratings that violate app policy | 2 | Low |
 | | | US 03.10.01 *(new)* | Remove campsite reviews that violate app policy | 2 | Low |
 | | | | **Total** | **16** | |
-| **Tina** *(new member)* | My Reservations | US 01.05.01 | Receive confirmation of my reservation | 2 | Low |
+| **Kasey* *(new member)* | My Reservations | US 01.05.01 | Receive confirmation of my reservation | 2 | Low |
 | | | US 01.05.02 | Reservation by notification or downloadable CSV | 3 | Low |
 | | | US 01.06.01 | View my active reservations | 2 | Low |
 | | | US 01.06.02 | View my past reservations | 1 | Low |
