@@ -17,13 +17,15 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 | Kasey Chuang | huitzu | [kcstarlight7](https://github.com/kcstarlight7) |
 
 ---
+
 ## Meeting Logs
 * **[Meeting 1 Notes 10/08/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-1-notes)** 
 * **[Meeting 2 Notes 10/15/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-2-notes)**
 * **[Meeting 3 Notes 10/22/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-3-notes)** 
 * **[Meeting 4 Notes 10/29/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-4-notes)**  
 * **[Meeting 5 Notes 11/05/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-5-notes)**  
-
+* **[Meeting 5 Notes 11/19/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-6-notes)**
+* **[Meeting 5 Notes 11/20/2026](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs#meeting-7-notes)**
 
 ---
 
