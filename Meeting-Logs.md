@@ -94,3 +94,40 @@
 * **User Story Verification:** Everyone must manually test their own implementations. Members are required to go through every single user story they own and verify that it actually works end-to-end before submission (several members have already completed their self-testing).
 * **Documentation (KDocs):** A reminder that after everyone pulls everything together for the final merge, we must generate the required KDocs for the entire combined codebase.
 * **CRC Cards & System Design:** We need to keep updating our CRC cards as the code changes, ensuring that our object-oriented documentation perfectly matches the final implementation and any ongoing feedback is addressed.
+
+---
+
+### Meeting 6 Notes
+11/19/2026
+
+**Attendance:**
+- [x] Chitkarsh Rathi
+- [x] Zainab Saghir
+- [x] Ibrahim Shaikh
+- [x] Aarav Kapoor
+- [x] Neaz Mohammed Zahir
+- [ ] Skanda Rajeeva Lochana *(Absent)*
+
+* **Part 3 Demo:** Officially demoed the Project Part 3 deliverable to the TA, walking through the completed user stories and current application functionality.
+* **Demo Feedback:** Reviewed feedback from the TA during the demo and noted areas for bug fixes, UI polish, and refinement heading into the final release.
+* **Project Part 4 Overview:** Discussed the requirements and deliverables for Project Part 4, including completing the remaining user stories, finalizing documentation/testing, and implementing the "Wow Factor."
+* **Sprint Planning Scheduled:** Coordinated team availability and scheduled a dedicated follow-up meeting for 11/20/2026 to handle full Part 4 sprint planning and task distribution.
+
+---
+
+### Meeting 7 Notes
+11/20/2026
+
+**Attendance:**
+- [x] Chitkarsh Rathi
+- [x] Zainab Saghir
+- [x] Ibrahim Shaikh
+- [x] Aarav Kapoor
+- [x] Neaz Mohammed Zahir
+- [x] Skanda Rajeeva Lochana
+
+* **Task Allocation & Sprint Planning:** Divided the remaining user stories among all team members for Project Part 4 and updated the GitHub Project Board and sprint planning chart with assignments and target completion dates.
+* **New User Stories:** Reviewed the newly added user stories for Part 4, broke down their technical requirements, and agreed on the implementation strategy and UI integration for each.
+* **Wow Factor:** Discussed the implementation details for the approved "Wow Factor" feature (rolling lottery / matching algorithm), finalizing how it will integrate with the existing codebase and assigning responsibilities.
+* **Documentation & Testing:** Reaffirmed that all new and modified components must have updated CRC cards, thorough unit/UI tests, and complete KDocs generated before the final merge.
+* **Integration Timeline:** Set internal checkpoints for PR reviews and end-to-end self-testing to ensure all features are merged cleanly well ahead of the Part 4 deadline.
