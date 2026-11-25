@@ -106,8 +106,10 @@
 - [x] Ibrahim Shaikh
 - [x] Aarav Kapoor
 - [x] Neaz Mohammed Zahir
+- [x] Kasey Chuang
 - [ ] Skanda Rajeeva Lochana *(Absent)*
 
+* **New Team Member & Onboarding:** Welcomed new team member Kasey Chuang to the group, did team introductions, and walked through the project architecture, repository setup, and current progress to get them up to speed.
 * **Part 3 Demo:** Officially demoed the Project Part 3 deliverable to the TA, walking through the completed user stories and current application functionality.
 * **Demo Feedback:** Reviewed feedback from the TA during the demo and noted areas for bug fixes, UI polish, and refinement heading into the final release.
 * **Project Part 4 Overview:** Discussed the requirements and deliverables for Project Part 4, including completing the remaining user stories, finalizing documentation/testing, and implementing the "Wow Factor."
@@ -125,8 +127,9 @@
 - [x] Aarav Kapoor
 - [x] Neaz Mohammed Zahir
 - [x] Skanda Rajeeva Lochana
+- [x] Kasey Chuang
 
-* **Task Allocation & Sprint Planning:** Divided the remaining user stories among all team members for Project Part 4 and updated the GitHub Project Board and sprint planning chart with assignments and target completion dates.
+* **Task Allocation & Sprint Planning:** Divided the remaining user stories among all team members (including onboarding tasks and feature assignments for Kasey) for Project Part 4, and updated the GitHub Project Board and sprint planning chart with assignments and target completion dates.
 * **New User Stories:** Reviewed the newly added user stories for Part 4, broke down their technical requirements, and agreed on the implementation strategy and UI integration for each.
 * **Wow Factor:** Discussed the implementation details for the approved "Wow Factor" feature (rolling lottery / matching algorithm), finalizing how it will integrate with the existing codebase and assigning responsibilities.
 * **Documentation & Testing:** Reaffirmed that all new and modified components must have updated CRC cards, thorough unit/UI tests, and complete KDocs generated before the final merge.
