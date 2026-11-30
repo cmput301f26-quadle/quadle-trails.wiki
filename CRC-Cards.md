@@ -1,3 +1,59 @@
+Ran check workspace for CRC docs
+Ran fetch current wiki CRC-Cards.md tail read-only
+Ran download full wiki CRC-Cards.md to scratch
+Ran check transcript for earlier CRC card text
+Ran check initial transcript for full CRC cards
+Ran list all CRC card headers in wiki_crc_orig.md
+Analyzed wiki_crc_orig.md:L75-165
+Analyzed wiki_crc_orig.md:L175-210
+Analyzed wiki_crc_orig.md:L240-325
+Analyzed wiki_crc_orig.md:L385-410
+Analyzed wiki_crc_orig.md:L485-510
+Analyzed AdminCampsiteScreen.kt:L1-40
+Analyzed wiki_crc_orig.md:L326-384
+Analyzed wiki_crc_orig.md:L410-484
+Analyzed wiki_crc_orig.md:L511-558
+Ran list files edited for wow factor · Exited with code 127
+Ran list files edited for wow factor
+Ran find matcher files and Wow Factor symbols
+Analyzed Lottery.kt:L1-91
+Analyzed WaitlistEntry.kt:L1-49
+Analyzed Notification.kt:L1-39
+Analyzed WaitlistRepository.kt:L1-100
+Analyzed BrowseUiState.kt:L1-80
+Analyzed CamperPreferences.kt:L1-34
+Analyzed WaitlistRepository.kt:L101-191
+Analyzed MatchResult.kt:L1-40
+Analyzed LotteryContext.kt:L1-35
+Analyzed CamperTagOption.kt:L1-86
+Analyzed CampsiteMatcher.kt:L1-90
+Analyzed PreferencesRepository.kt:L1-100
+Analyzed CampsiteMatcher.kt:L91-170
+Analyzed RollingLotteryEnrollmentToggle.kt:L1-100
+Analyzed RollingLotteryEnrollmentToggle.kt:L250-316
+Analyzed LotteryDraft.kt:L1-90
+Analyzed BrowseScreen.kt:L935-1025
+Analyzed TestingRoleViewModel.kt:L1-95
+Analyzed MatchScoreBadge.kt:L1-90
+Analyzed OwnerAmenitySuggestions.kt:L1-90
+Analyzed CampMatchViewModel.kt:L1-95
+Analyzed CampMatchBanner.kt:L1-95
+Analyzed CampMatchNavigation.kt:L1-50
+Analyzed LotteryFormViewModel.kt:L1-100
+Ran list all CRC card titles in wiki copy
+Analyzed FirestoreWaitlistRepository.kt:L230-330
+Analyzed LotteryResultNotifications.kt:L1-100
+Analyzed NotificationList.kt:L45-120
+Ran verify exact symbol names in Wow Factor files
+Created build_crc.py
+Ran generate updated CRC Cards markdown file
+Analyzed CRC-Cards-updated.md:L1-350
+Analyzed CRC-Cards-updated.md:L351-641
+Analyzed CRC-Cards-updated.md:L1-350
+
+Note: both the text you pasted and the live GitHub Wiki `CRC-Cards.md` end mid-table at `<li>Admin` inside `AdminCampsiteViewModel / AdminCampsiteUiState / AdminRatingsUiState`, so I closed that truncated item cleanly with `<li>AdminCampsiteScreen</li></ul></td></tr>\n</table>` (matching [`AdminCampsiteScreen.kt`](file:///Users/chitkarshrathi/dev/301/quadle-trails/Trails/app/src/main/java/com/example/trails/ui/admin/AdminCampsiteScreen.kt)), updated the existing cards touched by CampMatch & Rolling Lottery, and appended the dedicated `## Wow Factor Features (CampMatch & Rolling Lottery)` section at the bottom.
+
+````markdown
 # CRC Cards
 
 Initial object-oriented analysis of the most important anticipated classes for Quadle Trails. The cards match the screens and flows on the [UI Mockups & Storyboards](UI-Mockups-&-Storyboards) page.
@@ -58,7 +114,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Campsite</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its name, location name, map coordinates (latitude/longitude), and owner ID</li><li>Know its description/amenities, tags, rules, and cancellation policy</li><li>Know its maximum occupancy and price per night</li><li>Know its optional promo image URL (uploaded through <code>ImageRepository</code>)</li><li>Know the date ranges it is open (<code>availability</code>)</li><li>Know its average rating and number of ratings</li><li>Know which lottery it is currently in (<code>activeLotteryId</code>), if any</li><li>Validate its own fields before saving (<code>validate()</code>): name, location, description, rules and cancellation policy required, occupancy &ge; 1, price &ge; 0, and a valid map pin</li><li>Match search and filter criteria (name or place, dates, number of guests)</li><li>Provide summary information (name, location, maximum occupancy, rating) for lists and previews, and full details for its details screen</li><li>Provide the ID its unique QR code links to</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>Availability</li><li>Lottery</li><li>QRCode</li><li>Image</li><li>Rating</li><li>Reservation</li><li>CampsiteRepository</li><li>ImageRepository</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know its name, location name, map coordinates (latitude/longitude), and owner ID</li><li>Know its description/amenities, tags (including standardized CampMatch tags and <code>RollingLotteryConstants.TAG</code> for Rolling Lottery enrollment), rules, and cancellation policy</li><li>Know its maximum occupancy and price per night</li><li>Know its optional promo image URL (uploaded through <code>ImageRepository</code>)</li><li>Know the date ranges it is open (<code>availability</code>)</li><li>Know its average rating and number of ratings</li><li>Know which lottery it is currently in (<code>activeLotteryId</code>), if any</li><li>Validate its own fields before saving (<code>validate()</code>): name, location, description, rules and cancellation policy required, occupancy &ge; 1, price &ge; 0, and a valid map pin</li><li>Match search and filter criteria (name or place, dates, number of guests)</li><li>Provide summary information (name, location, maximum occupancy, rating) for lists and previews, and full details for its details screen</li><li>Provide the ID its unique QR code links to</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>Availability</li><li>Lottery</li><li>QRCode</li><li>Image</li><li>Rating</li><li>Reservation</li><li>CampsiteRepository</li><li>ImageRepository</li><li>RollingLotteryConstants</li><li>CampsiteMatcher</li></ul></td></tr>
 </table>
 
 <table>
@@ -80,7 +136,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Lottery</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its unique ID, owner ID, and user-facing name</li><li>Know which campsite(s) it covers</li><li>Know its registration window (open / close timestamps) and booking window</li><li>Know the number of winners to draw and the optional maximum waitlist capacity limit (<code>waitlistCapacity</code>)</li><li>Know its status: scheduled, registration open, or draw complete</li><li>Accept or refuse new waitlist entries based on the registration window, maximum capacity threshold, and whether the entrant already joined</li><li>Remove an entry when an entrant voluntarily leaves the waiting pool</li><li>Allow the owner to view the live list of enrolled entrants sorted by join date</li><li>Draw winners at random when registration closes; if entrants &le; winners, all entrants win</li><li>Trigger win and loss notifications to entrants</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>WaitlistEntry</li><li>WaitlistRepository</li><li>Reservation</li><li>Notification</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know its unique ID, owner ID, and user-facing name</li><li>Know which campsite(s) it covers</li><li>Know its registration window (open / close timestamps) and booking window</li><li>Know the number of winners to draw and the optional maximum waitlist capacity limit (<code>waitlistCapacity</code>)</li><li>Know its status: scheduled, registration open, or draw complete</li><li>Accept or refuse new waitlist entries based on the registration window, maximum capacity threshold, and whether the entrant already joined</li><li>Remove an entry when an entrant voluntarily leaves the waiting pool</li><li>Allow the owner to view the live list of enrolled entrants sorted by join date</li><li>Draw winners at random when registration closes; if entrants &le; winners, all entrants win</li><li>Know its rolling lottery cutoff days before booking start (<code>rollingCutoffDaysBeforeBooking</code>, default 2 days) and compute cutoff/expiry timestamps (<code>rollingCutoffMillis</code>, <code>isWithinRollingWindow</code>, <code>computeInviteExpiryMillis</code>)</li><li>Trigger win and loss notifications to entrants</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>WaitlistEntry</li><li>WaitlistRepository</li><li>Reservation</li><li>Notification</li><li>RollingLotteryEnrollmentToggle</li></ul></td></tr>
 </table>
 
 ---
@@ -106,7 +162,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Notification</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its recipients, subject, message, type, and timestamp, and related reservation if it has one (null if otherwise)</li><li>Types: lottery win, lottery loss, booking confirmation, cancellation (or rejection), owner update to a waitlist, and image removal</li><li>Know its related lottery or reservation, and attach a CSV for booking and cancellation confirmations</li><li>Provide information for the entrant&#x27;s notification list, the owner&#x27;s sent-notification history, and the admin&#x27;s notification logs</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>Reservation</li><li>OwnerRole</li><li>AdminRole</li><li>NotificationType</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know its recipients, subject, message, type, and timestamp, and related reservation if it has one (null if otherwise)</li><li>Types: lottery win, lottery loss, booking confirmation, cancellation (or rejection), owner update to a waitlist, and image removal</li><li>Know its related lottery (<code>lotteryId</code>), campsite (<code>campsiteId</code>), or reservation, expiration status (<code>expired</code>), optional acceptance/cutoff deadline (<code>expiresAt</code>), and attach a CSV for booking and cancellation confirmations</li><li>Provide information for the entrant&#x27;s notification list, the owner&#x27;s sent-notification history, and the admin&#x27;s notification logs</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>Reservation</li><li>OwnerRole</li><li>AdminRole</li><li>NotificationType</li><li>WaitlistEntry</li></ul></td></tr>
 </table>
 
 <table>
@@ -140,25 +196,25 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">WaitlistEntry</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Link one entrant to one specific lottery waitlist</li><li>Know the entrant's user ID and resolved display name</li><li>Know when the entrant joined, so the waitlist can be sorted chronologically</li><li>Know the entrant's party size (defaults to 1, requires &ge; 1)</li><li>Record whether the entrant agreed to campsite rules and the exact timestamp of agreement (<code>rulesAcceptedAt</code>)</li><li>Validate that all required fields (IDs, party size &ge; 1, campsite rules acceptance) are satisfied before persistence (<code>validate()</code>)</li><li>Know its lifecycle status: <code>WAITING</code>, <code>WON</code>, <code>LOST</code>, <code>DECLINED</code>, or <code>RESERVED</code></li><li>Record whether a winner reserved or declined their draw invitation, and expire the win if the booking window ends</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>WaitlistStatus</li><li>Campsite</li><li>Reservation</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Link one entrant to one specific lottery waitlist</li><li>Know the entrant's user ID and resolved display name</li><li>Know when the entrant joined, so the waitlist can be sorted chronologically</li><li>Know the entrant's party size (defaults to 1, requires &ge; 1)</li><li>Record whether the entrant agreed to campsite rules and the exact timestamp of agreement (<code>rulesAcceptedAt</code>)</li><li>Validate that all required fields (IDs, party size &ge; 1, campsite rules acceptance) are satisfied before persistence (<code>validate()</code>)</li><li>Know its lifecycle status: <code>WAITING</code>, <code>WON</code>, <code>LOST</code>, <code>DECLINED</code>, or <code>RESERVED</code></li><li>Know its rolling lottery invite acceptance deadline (<code>inviteExpiresAt</code>) when promoted to <code>WON</code></li><li>Record whether a winner reserved or declined their draw invitation, and expire the win if the invite deadline or booking window ends</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>WaitlistStatus</li><li>Campsite</li><li>Reservation</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">WaitlistRepository (Interface)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define real-time observation flow of all waitlist entries for a given lottery (<code>observeForLottery</code>)</li><li>Define real-time observation flow for a specific user's waitlist entry in a lottery (<code>observeEntry</code>)</li><li>Retrieve an entrant's existing entry (<code>getEntry</code>), all entries for a lottery (<code>getEntriesForLottery</code>), or total entry count (<code>getEntryCount</code>)</li><li>Persist new or updated waitlist entry records after model validation (<code>save</code>)</li><li>Delete an entrant's record when they leave the waiting list (<code>deleteEntry</code> / <code>leaveWaitlist</code>)</li><li>Update an entrant's waitlist lifecycle status (<code>updateStatus</code> to <code>WON</code>, <code>DECLINED</code>, <code>RESERVED</code>, etc.)</li><li>Enforce business validation rules for joining (<code>joinWaitlist</code>): verify positive party size, verify mandatory rules acceptance, and verify that lottery capacity has not been exceeded</li></ul></td><td valign="top"><ul><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Define real-time observation flow of all waitlist entries for a given lottery (<code>observeForLottery</code>)</li><li>Define real-time observation flow for a specific user's waitlist entry in a lottery (<code>observeEntry</code>)</li><li>Retrieve an entrant's existing entry (<code>getEntry</code>), all entries for a lottery (<code>getEntriesForLottery</code>), or total entry count (<code>getEntryCount</code>)</li><li>Persist new or updated waitlist entry records after model validation (<code>save</code>)</li><li>Delete an entrant's record when they leave the waiting list (<code>deleteEntry</code> / <code>leaveWaitlist</code>)</li><li>Update an entrant's waitlist lifecycle status (<code>updateStatus</code> to <code>WON</code>, <code>DECLINED</code>, <code>RESERVED</code>, etc.)</li><li>Enforce business validation rules for joining (<code>joinWaitlist</code>): verify positive party size, verify mandatory rules acceptance, and verify that lottery capacity has not been exceeded</li><li>Support Rolling Lottery draws, decline refills, and invite expiry reconciliation (<code>drawNextReplacement</code>, <code>drawLotteryRound</code>, <code>autoRollOnDecline</code>, <code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>)</li></ul></td><td valign="top"><ul><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">FirestoreWaitlistRepository</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> using Firebase Firestore</li><li>Map lottery entries to the Firestore subcollection path: <code>lotteries/{lotteryId}/entries/{userId}</code></li><li>Provide continuous real-time data streaming for all entries or a single user's entry using Firestore snapshot listeners and Kotlin callback flows</li><li>Safely detach snapshot listeners on flow cancellation to prevent memory leaks</li><li>Sort entrant records in memory chronologically by join timestamp (earliest first)</li><li>Evaluate existing waitlist entry count against <code>maxCapacity</code> and reject enrollments exceeding capacity</li><li>Validate campsite rules acceptance before writing new entrant records to Firestore</li><li>Update entry status fields (<code>updateStatus</code>) or delete entrant documents from the subcollection upon voluntary withdrawal</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> using Firebase Firestore</li><li>Map lottery entries to the Firestore subcollection path: <code>lotteries/{lotteryId}/entries/{userId}</code></li><li>Provide continuous real-time data streaming for all entries or a single user's entry using Firestore snapshot listeners and Kotlin callback flows</li><li>Safely detach snapshot listeners on flow cancellation to prevent memory leaks</li><li>Sort entrant records in memory chronologically by join timestamp (earliest first)</li><li>Evaluate existing waitlist entry count against <code>maxCapacity</code> and reject enrollments exceeding capacity</li><li>Validate campsite rules acceptance before writing new entrant records to Firestore</li><li>Update entry status fields (<code>updateStatus</code>) or delete entrant documents from the subcollection upon voluntary withdrawal</li><li>Run Rolling Lottery draws and automatic decline/expiry refills (<code>drawLotteryRound</code>, <code>autoRollOnDecline</code>, <code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>): check <code>isWithinRollingWindow</code>, stamp <code>inviteExpiresAt</code> via <code>computeInviteExpiryMillis</code>, pick <code>WAITING</code> entrants first with random fallback to <code>LOST</code> entries, and emit deduplicated win notifications (<code>notifications/lottery-roll-&lt;lotteryId&gt;-&lt;userId&gt;</code>) respecting <code>notificationsOptOut</code></li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">FakeWaitlistRepository</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> in memory with sample waitlist entries (<code>TestWaitlistEntries.all</code>) for unit tests and Compose previews</li><li>Simulate real-time updates via <code>MutableStateFlow</code> for observing entries, joining with validation/capacity checks, leaving, and updating entry status</li><li>Expose an optional <code>failure</code> exception property to test error handling paths</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> in memory with sample waitlist entries (<code>TestWaitlistEntries.all</code>) for unit tests and Compose previews</li><li>Simulate real-time updates via <code>MutableStateFlow</code> for observing entries, joining with validation/capacity checks, leaving, and updating entry status</li><li>Implement Rolling Lottery draws, decline refills, and overdue invite expiry (<code>drawNextReplacement</code>, <code>drawLotteryRound</code>, <code>autoRollOnDecline</code>, <code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>) in memory with optional lottery lookup and win notification emission for tests</li><li>Expose an optional <code>failure</code> exception property to test error handling paths</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
 </table>
 
 <table>
@@ -182,13 +238,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">WaitlistViewModel</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Act as the primary state holder and business controller for waitlist interactions</li><li>Observe the active lottery from <code>LotteryRepository</code> and associated campsite from <code>CampsiteRepository</code></li><li>Observe real-time waitlist status and all entrants sorted by join date from <code>WaitlistRepository</code></li><li>Resolve current user identity and display name from <code>UserRepository</code></li><li>Expose reactive state streams (<code>uiState</code>, <code>entrants</code>, <code>lottery</code>, <code>campsite</code>)</li><li>Handle entrant agreement changes for campsite rules (<code>onRulesAgreementChanged</code>)</li><li>Validate preconditions—including rules acceptance, capacity, and registration window status (<code>registrationWindow</code>)—before joining via <code>joinWaitlist()</code></li><li>Handle entrant voluntary withdrawal via <code>leaveWaitlist()</code></li><li>Allow a winner to decline their lottery invitation via <code>declineWin()</code>, setting status to <code>DECLINED</code></li><li>Catch domain errors (<code>WaitlistFullException</code>, <code>RulesNotAcceptedException</code>) and map them to friendly UI messages</li><li>Provide error dismissal (<code>clearError</code>) and manual state refresh (<code>refresh</code>) actions</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>RegistrationWindow</li><li>WaitlistUiState</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>User</li><li>CurrentUser</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Act as the primary state holder and business controller for waitlist interactions</li><li>Observe the active lottery from <code>LotteryRepository</code> and associated campsite from <code>CampsiteRepository</code></li><li>Observe real-time waitlist status and all entrants sorted by join date from <code>WaitlistRepository</code></li><li>Resolve current user identity and display name from <code>UserRepository</code></li><li>Expose reactive state streams (<code>uiState</code>, <code>entrants</code>, <code>lottery</code>, <code>campsite</code>)</li><li>Handle entrant agreement changes for campsite rules (<code>onRulesAgreementChanged</code>)</li><li>Validate preconditions—including rules acceptance, capacity, and registration window status (<code>registrationWindow</code>)—before joining via <code>joinWaitlist()</code></li><li>Handle entrant voluntary withdrawal via <code>leaveWaitlist()</code></li><li>Allow a winner to decline their lottery invitation via <code>declineWin()</code>, setting status to <code>DECLINED</code></li><li>Catch domain errors (<code>WaitlistFullException</code>, <code>RulesNotAcceptedException</code>) and map them to friendly UI messages</li><li>Trigger <code>expireOverdueInvites</code> when loading or refreshing a waitlist so lapsed rolling invitations roll forward promptly</li><li>Provide error dismissal (<code>clearError</code>) and manual state refresh (<code>refresh</code>) actions</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>RegistrationWindow</li><li>WaitlistUiState</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>User</li><li>CurrentUser</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">WaitlistScreen / LotteryWaitlistScreen (UI Controllers)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>WaitlistScreen</code>: Serve as the top-level screen controller for entrant lottery participation (US 01.01.06, 01.02.01, 01.02.02, 01.04.03)</li><li>Connect navigation arguments (campsite ID and optional lottery ID) to <code>WaitlistViewModel</code> and observe <code>WaitlistUiState</code></li><li>Restrict "View Entrants List" access to the lottery's owners and participating collaborator owners</li><li>Embed <code>RulesAgreementSection</code> and <code>JoinLotterySection</code>, routing winner claims dynamically to <code>SelectCampsiteScreen</code> (multi-site) or <code>ReserveDatesScreen</code> (single-site), and winner declines to <code>declineWin()</code></li><li><code>LotteryWaitlistScreen</code>: Lightweight navigation wrapper bridging a <code>lotteryId</code> route argument to <code>WaitlistEntrantsScreen</code></li><li>Route back navigation and entrant roster inspection via <code>TrailsTopBar</code></li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistUiState</li><li>WaitlistRoutes</li><li>TrailsTopBar</li><li>JoinLotterySection</li><li>RulesAgreementSection</li><li>WaitlistEntrantsScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li><code>WaitlistScreen</code>: Serve as the top-level screen controller for entrant lottery participation (US 01.01.06, 01.02.01, 01.02.02, 01.04.03)</li><li>Connect navigation arguments (campsite ID and optional lottery ID) to <code>WaitlistViewModel</code> and observe <code>WaitlistUiState</code></li><li>Restrict "View Entrants List" access to the lottery's owners and participating collaborator owners</li><li>Embed <code>RulesAgreementSection</code> and <code>JoinLotterySection</code>, routing winner claims dynamically to <code>SelectCampsiteScreen</code> (multi-site) or <code>ReserveDatesScreen</code> (single-site), and winner declines to <code>declineWin()</code></li><li><code>LotteryWaitlistScreen</code>: Lightweight navigation wrapper bridging a <code>lotteryId</code> route argument to <code>WaitlistEntrantsScreen</code></li><li>Render <code>RollingLotteryBadge</code> with the formatted rolling cutoff date (<code>Draws run until ...</code>) when the campsite is enrolled in Rolling Lottery</li><li>Route back navigation and entrant roster inspection via <code>TrailsTopBar</code></li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistUiState</li><li>WaitlistRoutes</li><li>TrailsTopBar</li><li>JoinLotterySection</li><li>RulesAgreementSection</li><li>RollingLotteryBadge</li><li>WaitlistEntrantsScreen</li></ul></td></tr>
 </table>
 
 <table>
@@ -246,25 +302,25 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">SelectCampsiteViewModel / SelectCampsiteUiState</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Manage loading, error, and success states (<code>SelectCampsiteUiState</code>) for multi-campsite lottery winners (US 01.04.02, 02.04.02)</li><li>Verify whether the user already holds an active reservation for the lottery and fail with an expired-invitation error if already booked</li><li>Load the winning <code>Lottery</code> and resolve all <code>Campsite</code> objects listed in <code>campsiteIds</code></li><li>Expose a <code>loadCampsites()</code> retry action when fetching fails</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>CurrentUser</li><li>Lottery</li><li>Campsite</li><li>SelectCampsiteScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Manage loading, error, and success states (<code>SelectCampsiteUiState</code>) for multi-campsite lottery winners (US 01.04.02, 02.04.02)</li><li>Verify whether the user already holds an active reservation for the lottery and fail with an expired-invitation error if already booked</li><li>Load the winning <code>Lottery</code> and resolve all <code>Campsite</code> objects listed in <code>campsiteIds</code></li><li>Observe <code>PreferencesRepository</code> and compute CampMatch compatibility scores (<code>matchScores</code>) via <code>CampsiteMatcher.calculateMatch</code> when the camper has configured preferences</li><li>Expose a <code>loadCampsites()</code> retry action when fetching fails</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>PreferencesRepository</li><li>CampsiteMatcher</li><li>CurrentUser</li><li>Lottery</li><li>Campsite</li><li>SelectCampsiteScreen</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">SelectCampsiteScreen</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Display the list of eligible campsites won in a multi-site lottery, separated by green "OR" dividers (<code>AlternativeDivider</code>)</li><li>Render campsite cards (<code>CampsiteSelectionCard</code>) showing photo, name, location, occupancy, and nightly rate with a selection button</li><li>Handle loading spinner and error/retry states (including expired invitations)</li><li>Navigate to <code>ReserveDatesScreen</code> with the selected campsite and lottery ID</li></ul></td><td valign="top"><ul><li>SelectCampsiteViewModel</li><li>SelectCampsiteUiState</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Display the list of eligible campsites won in a multi-site lottery, separated by green "OR" dividers (<code>AlternativeDivider</code>)</li><li>Render campsite cards (<code>CampsiteSelectionCard</code>) showing photo, name, location, occupancy, a CampMatch <code>MatchScoreBadge</code> above the nightly rate when preferences are configured, and a selection button</li><li>Handle loading spinner and error/retry states (including expired invitations)</li><li>Navigate to <code>ReserveDatesScreen</code> with the selected campsite and lottery ID</li></ul></td><td valign="top"><ul><li>SelectCampsiteViewModel</li><li>SelectCampsiteUiState</li><li>MatchScoreBadge</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">ReserveDatesViewModel / ReserveDatesUiState</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Compute open booking days by intersecting campsite availability with the lottery booking window, removing past days, and subtracting already-booked days from campsite and user reservations</li><li>Detect if the entrant already has an active reservation for the lottery and mark the invitation expired (<code>isExpired = true</code>), disabling progression (<code>canProceed</code>)</li><li>Prefill entrant contact details (name, email, phone) from <code>UserRepository</code> and manage form edits and guest counts within campsite occupancy bounds</li><li>Handle contiguous open date-range selection via <code>onDayTapped()</code></li><li>Allow the winner to decline the lottery invitation via <code>declineLottery()</code>, updating waitlist status to <code>DECLINED</code> and marking the win notification expired in Firestore</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>CurrentUser</li><li>ReserveDatesScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Compute open booking days by intersecting campsite availability with the lottery booking window, removing past days, and subtracting already-booked days from campsite and user reservations</li><li>Call <code>expireOverdueInvites</code> on load, check the entry&#x27;s <code>inviteExpiresAt</code> deadline alongside existing bookings, mark overdue or booked invitations expired (<code>isExpired = true</code>), and expose formatted <code>inviteDeadlineText</code></li><li>Prefill entrant contact details (name, email, phone) from <code>UserRepository</code> and manage form edits and guest counts within campsite occupancy bounds</li><li>Handle contiguous open date-range selection via <code>onDayTapped()</code></li><li>Allow the winner to decline the lottery invitation via <code>declineLottery()</code>, updating waitlist status to <code>DECLINED</code> and marking the win notification expired in Firestore</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>CurrentUser</li><li>ReserveDatesScreen</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">ReserveDatesScreen / WinnerAvailabilityCalendar</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Display entrant contact inputs, guest count stepper, and an interactive calendar (<code>WinnerAvailabilityCalendar</code>) showing open, selected, and red booked/conflicting days</li><li>Surface expired-invitation warning banners and double-booking notes</li><li>Navigate to <code>ConfirmReservationScreen</code> with chosen dates, guest count, and contact details when "Reserve" is tapped</li><li>Present a confirmation dialog before invoking <code>declineLottery()</code> when "Decline Lottery" is tapped</li></ul></td><td valign="top"><ul><li>ReserveDatesViewModel</li><li>ReserveDatesUiState</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Display entrant contact inputs, guest count stepper, and an interactive calendar (<code>WinnerAvailabilityCalendar</code>) showing open, selected, and red booked/conflicting days</li><li>Surface expired-invitation warning banners, rolling invite deadline banners (<code>Respond by ...</code>), and double-booking notes</li><li>Navigate to <code>ConfirmReservationScreen</code> with chosen dates, guest count, and contact details when "Reserve" is tapped</li><li>Present a confirmation dialog before invoking <code>declineLottery()</code> when "Decline Lottery" is tapped</li></ul></td><td valign="top"><ul><li>ReserveDatesViewModel</li><li>ReserveDatesUiState</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
 </table>
 
 <table>
@@ -282,7 +338,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">FirebaseTestSeeder</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Seed genuine Firestore documents on demand (campsites, multi-site win, single-site win, and lost lotteries, waitlist entries, and winner/loser notifications) for end-to-end testing without waiting for scheduled draws</li><li>Purge legacy sample keys and stale entrant reservations before seeding to avoid duplicate cards</li><li>Provide <code>cleanAll()</code> to remove seeded test lotteries, waitlist entries, test notifications, and entrant reservations from Firestore to restore a clean default state</li></ul></td><td valign="top"><ul><li>Firebase Firestore</li><li>Collections</li><li>Lottery</li><li>WaitlistEntry</li><li>Notification</li><li>Reservation</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Seed genuine Firestore documents on demand (campsites including Rolling Lottery enrollment via <code>RollingLotteryConstants.TAG</code>, multi-site win, single-site win, and lost lotteries with <code>rollingCutoffDaysBeforeBooking</code>, 24h win <code>inviteExpiresAt</code> deadlines, waitlist entries, winner notifications, and Alex Rivera&#x27;s (&quot;Not picked yet&quot;) rolling standby notifications) for end-to-end testing without waiting for scheduled draws</li><li>Purge legacy sample keys and stale entrant reservations before seeding to avoid duplicate cards</li><li>Provide <code>cleanAll()</code> to remove seeded test lotteries, waitlist entries, test notifications, and entrant reservations from Firestore to restore a clean default state</li></ul></td><td valign="top"><ul><li>Firebase Firestore</li><li>Collections</li><li>Lottery</li><li>WaitlistEntry</li><li>Notification</li><li>Reservation</li><li>RollingLotteryConstants</li><li>TestUsers</li></ul></td></tr>
 </table>
 
 ---
@@ -310,13 +366,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">NotificationList / NotificationViewModel</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Check if the current user has any notifications</li><li>Render the corresponding cards for each notification type and route winner/reservation actions</li><li>Calculate the number of nights a reservation lasts</li><li>Use <code>ReservationList.timestampToString</code> to format stay date ranges</li></ul></td><td valign="top"><ul><li>AppContainer</li><li>Campsite</li><li>Notification</li><li>NotificationType</li><li>ReservationList</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Check if the current user has any notifications</li><li>Render the corresponding cards for each notification type, check <code>expiresAt</code> deadlines to display &quot;Respond by ...&quot; or expire overdue win actions, route winner/reservation actions, and on rolling &quot;Not picked yet&quot; cards observe the entrant&#x27;s <code>WaitlistEntry</code> and offer a <strong>Withdraw</strong> button (<code>leaveWaitlist</code>) while keeping them eligible in the pool by default</li><li>Calculate the number of nights a reservation lasts</li><li>Use <code>ReservationList.timestampToString</code> to format stay date ranges</li></ul></td><td valign="top"><ul><li>AppContainer</li><li>Campsite</li><li>Notification</li><li>NotificationType</li><li>ReservationList</li><li>WaitlistRepository</li><li>WaitlistEntry</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">LotteryResultNotifier</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>After the draw marks waitlist entries as won or lost, create the matching win or loss notification for the user (US 01.03.01, 01.03.02)</li><li>Choose single-campsite or multi-campsite win, or loss, from the lottery</li><li>Send each result once per lottery per user (key <code>lottery-&lt;lotteryId&gt;-&lt;userId&gt;</code>)</li><li>Run when the Notifications tab opens (<code>sync</code>)</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>NotificationRepository</li><li>WaitlistEntry</li><li>Lottery draw (Cloud Function)</li></ul></td></tr>
+<tr><td valign="top"><ul><li>After the draw marks waitlist entries as won or lost, create the matching win or loss notification for the user (US 01.03.01, 01.03.02)</li><li>Choose single-campsite or multi-campsite win (attaching <code>inviteExpiresAt</code> and response deadline copy), or rolling &quot;Not picked yet&quot; vs. final loss from the lottery when <code>isRollingLottery</code> and <code>isWithinRollingWindow</code> apply</li><li>Send each result once per lottery per user (key <code>lottery-&lt;lotteryId&gt;-&lt;userId&gt;</code>)</li><li>Run when the Notifications tab opens (<code>sync</code>)</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>NotificationRepository</li><li>WaitlistEntry</li><li>CampsiteRepository</li><li>UserRepository</li><li>RollingLotteryConstants</li><li>Lottery draw (Cloud Function)</li></ul></td></tr>
 </table>
 
 <table>
@@ -390,7 +446,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">AppContainer</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Create one shared instance of each repository for the whole app</li><li>Choose the fake or Firestore implementation in one place, so no screen changes when the data source changes</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>ReservationRepository</li><li>UserRepository</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Create one shared instance of each repository for the whole app, including persistent <code>preferencesRepository(context)</code> (<code>LocalPreferencesRepository</code>) for CampMatch</li><li>Choose the fake or Firestore implementation in one place, so no screen changes when the data source changes</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>ReservationRepository</li><li>UserRepository</li><li>PreferencesRepository</li><li>LocalPreferencesRepository</li></ul></td></tr>
 </table>
 
 <table>
@@ -426,7 +482,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Campsite screens (Hosting, Form, Owner details)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>HostingScreen</code>: the owner&#x27;s home with three tabs: Campsites (list with search and an Add button), Lotteries, and My Reservations</li><li><code>CampsiteFormScreen</code>: register or edit a campsite (photo, details, open dates, map pin, tags, rules, cancellation policy)</li><li><code>OwnerCampsiteScreen</code>: show full campsite details with booked days in red, the shareable QR code, Edit, Create lottery and &quot;View booked dates&quot;, and the &quot;now live&quot; dialog after publishing</li><li>Stay stateless: draw the given state and pass user actions up to the ViewModel</li></ul></td><td valign="top"><ul><li>HostingViewModel</li><li>CampsiteFormViewModel</li><li>OwnerCampsiteViewModel</li><li>OwnerReservationsScreen</li><li>BookedDatesScreen</li><li>CampsiteMap</li><li>AvailabilityCalendar</li><li>CampsiteQrCard</li></ul></td></tr>
+<tr><td valign="top"><ul><li><code>HostingScreen</code>: the owner&#x27;s home with three tabs: Campsites (list with search and an Add button), Lotteries, and My Reservations</li><li><code>CampsiteFormScreen</code>: register or edit a campsite (photo, details, open dates, map pin, tags with <code>OwnerAmenitySuggestions</code>, <code>RollingLotteryEnrollmentToggle</code>, rules, cancellation policy)</li><li><code>OwnerCampsiteScreen</code>: show full campsite details with booked days in red, the shareable QR code, Edit, Create lottery and &quot;View booked dates&quot;, and the &quot;now live&quot; dialog after publishing</li><li>Stay stateless: draw the given state and pass user actions up to the ViewModel</li></ul></td><td valign="top"><ul><li>HostingViewModel</li><li>CampsiteFormViewModel</li><li>OwnerCampsiteViewModel</li><li>OwnerReservationsScreen</li><li>BookedDatesScreen</li><li>CampsiteMap</li><li>AvailabilityCalendar</li><li>CampsiteQrCard</li><li>OwnerAmenitySuggestions</li><li>RollingLotteryEnrollmentToggle</li></ul></td></tr>
 </table>
 
 <table>
@@ -490,7 +546,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">FakeUserRepository / TestUsers</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>UserRepository</code> in memory so the app and tests run without a server</li><li>Start from sample users: Priya Sharma (Camper), Daniel Whitehorse (Owner and Camper), Morgan Lee (Admin, Owner and Camper)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>User</li><li>AppContainer</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Implement <code>UserRepository</code> in memory so the app and tests run without a server</li><li>Start from sample users: Priya Sharma (Camper), Alex Rivera (Second Camper, <code>TestUsers.ENTRANT_2_ID</code>), Daniel Whitehorse (Owner and Camper), Morgan Lee (Admin, Owner and Camper)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>User</li><li>AppContainer</li></ul></td></tr>
 </table>
 
 <table>
@@ -555,4 +611,88 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">AdminCampsiteViewModel / AdminCampsiteUiState / AdminRatingsUiState</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load one campsite by id and report Loading, NotFound or Loaded</li><li>Provide the owner's name, rating label and the lottery, entry and rating counts that removal would delete</li><li>Build the "Remove campsite?" message with correct plurals (<code>removeCampsiteMessage</code>)</li><li>List the campsite's ratings and reviews with each reviewer's name (<code>buildAdminRatingItems</code>, US 03.09.01, US 03.10.01)</li><li>Build the "Remove rating?" and "Remove review?" messages (<code>removeRatingMessage</code>, <code>removeReviewMessage</code>)</li><li>Track the removal state (confirming, removing, error) for the campsite, a rating or a review, and run each removal through <code>AdminRemoval</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>RatingRepository</li><li>Admin
+<tr><td valign="top"><ul><li>Load one campsite by id and report Loading, NotFound or Loaded</li><li>Provide the owner's name, rating label and the lottery, entry and rating counts that removal would delete</li><li>Build the "Remove campsite?" message with correct plurals (<code>removeCampsiteMessage</code>)</li><li>List the campsite's ratings and reviews with each reviewer's name (<code>buildAdminRatingItems</code>, US 03.09.01, US 03.10.01)</li><li>Build the "Remove rating?" and "Remove review?" messages (<code>removeRatingMessage</code>, <code>removeReviewMessage</code>)</li><li>Track the removal state (confirming, removing, error) for the campsite, a rating or a review, and run each removal through <code>AdminRemoval</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>RatingRepository</li><li>AdminCampsiteScreen</li></ul></td></tr>
+</table>
+
+---
+
+## Wow Factor Features (CampMatch & Rolling Lottery)
+
+<table>
+<tr><th colspan="2">CamperPreferences</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Hold the camper&#x27;s CampMatch discovery criteria: <code>preferredTags</code>, optional <code>maxPricePerNight</code>, optional <code>minOccupancy</code>, <code>prioritizeHighWinOdds</code>, and optional <code>minRating</code></li><li>Report whether any preference is active via <code>isConfigured</code> so badges and sorting only appear once the user sets preferences</li></ul></td><td valign="top"><ul><li>CampsiteMatcher</li><li>PreferencesRepository</li><li>CampMatchViewModel</li><li>BrowseViewModel</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CamperTagOption / CamperTagRegistry / TagCategory</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define the canonical catalog of campsite amenity, scenery, activity, and camping-style tags (including <code>Rolling Lottery</code>) grouped by <code>TagCategory</code></li><li>Provide <code>CamperTagRegistry.options</code> and case-insensitive prefix/substring lookup via <code>search(query)</code></li><li>Keep owner tag selection and camper preference filtering aligned on consistent tag strings</li></ul></td><td valign="top"><ul><li>CamperPreferences</li><li>CampMatchViewModel</li><li>CampMatchScreen</li><li>BrowseScreen</li><li>OwnerAmenitySuggestions</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">LotteryContext / MatchResult / MatchScoreBreakdown</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li><code>LotteryContext</code>: encapsulate active lottery winner count, current waitlist size, and capacity to compute <code>estimatedWinProbability</code></li><li><code>MatchScoreBreakdown</code>: hold weighted component scores (<code>tagScore</code>, <code>oddsScore</code>, <code>budgetScore</code>, <code>ratingScore</code>)</li><li><code>MatchResult</code>: pair a <code>campsiteId</code> with its overall <code>matchPercentage</code> (0&ndash;100), readable <code>matchHighlights</code>, and <code>breakdown</code></li></ul></td><td valign="top"><ul><li>CampsiteMatcher</li><li>Lottery</li><li>CampMatchItem</li><li>MatchScoreBadge</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CampsiteMatcher</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Compute compatibility scores in pure Kotlin via weighted criteria: tags/amenities (40%), lottery win odds (25%), nightly budget fit (20%), and star rating quality (15%), applying a party-size occupancy penalty when <code>maxOccupancy &lt; minOccupancy</code></li><li>Score an individual campsite (<code>calculateMatch</code>) or sort all campsites descending by match percentage (<code>rankCampsites</code>)</li><li>Generate human-readable highlight reasons (matching amenities, win odds, budget fit, capacity) and support case-insensitive tag comparison (<code>matchesTag</code>)</li></ul></td><td valign="top"><ul><li>Campsite</li><li>CamperPreferences</li><li>LotteryContext</li><li>MatchResult</li><li>MatchScoreBreakdown</li><li>BrowseUiState</li><li>SelectCampsiteViewModel</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">PreferencesRepository (Interface) / LocalPreferencesRepository / InMemoryPreferencesRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Provide a reactive stream (<code>observePreferences</code>), synchronous snapshot (<code>getPreferences</code>), and persistence (<code>savePreferences</code>) for <code>CamperPreferences</code></li><li><code>LocalPreferencesRepository</code>: persist camper preferences across app restarts using Android <code>SharedPreferences</code></li><li><code>InMemoryPreferencesRepository</code>: store preferences in a <code>MutableStateFlow</code> for JVM unit tests and Compose previews</li></ul></td><td valign="top"><ul><li>CamperPreferences</li><li>AppContainer</li><li>CampMatchViewModel</li><li>BrowseViewModel</li><li>SelectCampsiteViewModel</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CampMatchViewModel / CampMatchUiState / CampMatchItem</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe campsites, lotteries, active waitlist sizes, and persisted <code>CamperPreferences</code> in real time to build <code>LotteryContext</code> per active lottery</li><li>Manage amenity tag search queries (<code>CamperTagRegistry.search</code>), preference toggles, budget limits, and high-win-odds weighting</li><li>Rank campsites through <code>CampsiteMatcher.rankCampsites</code> and persist updated preferences through <code>PreferencesRepository</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>PreferencesRepository</li><li>CampsiteMatcher</li><li>CampMatchScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CampMatchScreen / CampMatchNavigation</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Register the <code>camp_match</code> Compose navigation route (<code>CAMP_MATCH_ROUTE</code>, <code>campMatchDestination</code>)</li><li>Render searchable amenity chips grouped by <code>TagCategory</code>, budget/win-odds controls, and ranked <code>CampMatchItem</code> cards with <code>MatchScoreBadge</code> and highlight reasons</li><li>Route entrant taps to campsite details or lottery waitlist enrollment</li></ul></td><td valign="top"><ul><li>CampMatchViewModel</li><li>CampMatchNavigation</li><li>MatchScoreBadge</li><li>CamperTagRegistry</li><li>TrailsApp</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">CampMatchBanner / MatchScoreBadge / OwnerAmenitySuggestions</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li><code>CampMatchBanner</code>: reusable entry banner linking to the CampMatch preference matcher</li><li><code>MatchScoreBadge</code>: colour-coded pill displaying <code>CampMatch XX</code> (green &ge; 70, amber &ge; 40, muted &lt; 40) on Home, CampMatch, and multi-site selection cards</li><li><code>OwnerAmenitySuggestions</code>: one-tap suggested tag chips on <code>CampsiteFormScreen</code> filtering out tags already present on the listing</li></ul></td><td valign="top"><ul><li>CampsiteMatcher</li><li>CamperTagRegistry</li><li>BrowseScreen</li><li>CampsiteSummaryCard</li><li>SelectCampsiteScreen</li><li>CampsiteFormScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Home CampMatch Integration (BrowseViewModel / BrowseUiState / BrowseScreen / CampsiteSummaryCard / CampsiteDetailsScreen)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li><code>BrowseViewModel</code> / <code>BrowseUiState</code>: observe <code>PreferencesRepository</code>, compute <code>matchScores</code> via <code>applyCampMatchOrdering</code>, persist preference sheet changes, and toggle CampMatch score sorting on the Home screen</li><li><code>BrowseScreen</code>: render CampMatch quick-preference filter controls and sort-by-match pill alongside search and filters</li><li><code>CampsiteSummaryCard</code>: display <code>MatchScoreBadge</code> above the nightly rate when preferences are configured</li><li><code>CampsiteDetailsScreen</code>: display <code>RollingLotteryBadge</code> with the formatted rolling cutoff date (<code>Draws run until ...</code>) when the campsite has an active rolling lottery</li></ul></td><td valign="top"><ul><li>PreferencesRepository</li><li>CampsiteMatcher</li><li>CamperTagRegistry</li><li>MatchScoreBadge</li><li>RollingLotteryBadge</li><li>AppContainer</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">RollingLotteryEnrollmentToggle / RollingLotteryBadge / RollingLotteryConstants</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li><code>RollingLotteryConstants</code> / <code>isRollingLottery</code>: standardize the <code>&quot;Rolling Lottery&quot;</code> campsite tag and test tags, and detect enrollment case-insensitively</li><li><code>RollingLotteryEnrollmentToggle</code>: reusable owner toggle card (supporting tag-based binding on <code>CampsiteFormScreen</code> and boolean + cutoff-day stepper binding in lottery forms, bounded by <code>MAX_ROLLING_CUTOFF_DAYS</code>)</li><li><code>RollingLotteryBadge</code>: entrant-facing pill indicating Rolling Lottery auto-refill is active and displaying <code>Draws run until &lt;date&gt;</code> when a cutoff date is known</li></ul></td><td valign="top"><ul><li>Lottery</li><li>Campsite</li><li>CampsiteFormScreen</li><li>LotteryWizard</li><li>LotteryEditContent</li><li>WaitlistScreen</li><li>CampsiteDetailsScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Lottery Rolling Configuration (LotteryDraft / LotteryFormUiState / LotteryFormViewModel / LotteryWizard / LotteryEditContent)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Store <code>rollingCutoffDaysBeforeBooking</code> in <code>LotteryDraft</code> (via <code>withRollingCutoffDays</code>) and carry over or override campsite Rolling Lottery enrollment in <code>LotteryFormUiState</code></li><li>Sync <code>&quot;Rolling Lottery&quot;</code> tags onto selected campsites owned by the current host when saving a lottery in <code>LotteryFormViewModel</code></li><li>Expose <code>RollingLotteryEnrollmentToggle</code> and cutoff day stepper inside <code>WinnersStep</code> / <code>ReviewStep</code> (<code>LotteryWizard</code>) and <code>LotteryEditBody</code> (<code>LotteryEditContent</code>)</li></ul></td><td valign="top"><ul><li>Lottery</li><li>Campsite</li><li>LotteryRepository</li><li>CampsiteRepository</li><li>RollingLotteryEnrollmentToggle</li><li>RollingLotteryConstants</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Rolling Refill &amp; Expiry Engine (FirestoreWaitlistRepository / FakeWaitlistRepository / WaitlistRepository)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Check <code>Lottery.isWithinRollingWindow</code> before running rolling draws so refills automatically stop once the owner&#x27;s pre-booking cutoff passes</li><li>Promote replacement winners from <code>WAITING</code> entrants first with fair random fallback to <code>LOST</code> entries, stamping 24-hour deadlines (<code>computeInviteExpiryMillis</code>, capped at the rolling cutoff) in <code>inviteExpiresAt</code></li><li>Automatically decline and refill when a winner declines (<code>autoRollOnDecline</code>) or when invite deadlines lapse (<code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>), and notify promoted campers once via <code>notifications/lottery-roll-&lt;lotteryId&gt;-&lt;userId&gt;</code> while respecting <code>notificationsOptOut</code></li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>ReserveDatesViewModel</li><li>WaitlistViewModel</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">TestingRoleViewModel / TestingRoleGate (Rolling Lottery Multi-Camper Testing)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Support launching debug sessions as Priya Sharma (<code>TestUsers.ENTRANT_ID</code>) or Alex Rivera (<code>TestUsers.ENTRANT_2_ID</code>) via <code>selectSecondCamper()</code> and saved state restoration</li><li>Re-seed missing sample profiles from <code>TestUsers.all</code> on startup so Rolling Lottery decline-and-refill flows between two campers can be tested live against Firestore</li></ul></td><td valign="top"><ul><li>TestUsers</li><li>UserRepository</li><li>CurrentUser</li><li>FixedDeviceIdProvider</li><li>TestingRoleDialog</li><li>FirebaseTestSeeder</li></ul></td></tr>
+</table>
+````
