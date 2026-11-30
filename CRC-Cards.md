@@ -90,7 +90,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Reservation</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its reference number (e.g. #QR-1048)</li><li>Know the entrant, campsite, dates, number of guests, contact details, and total price</li><li>Know its status: active (confirmed), past (completed), cancelled, or rejected (rejected stays distinct; the owner&#x27;s Cancelled view may show both)</li><li>Record that the entrant accepted the campsite rules, and when, before the reservation is confirmed</li><li>Apply a cancellation requested by the entrant, following the campsite&#x27;s cancellation policy</li><li>Apply a rejection by the owner, which notifies the entrant</li><li>Provide reservation details for booking and cancellation confirmations</li><li>Provide reservation details for CSV export</li><li>Allow a rating once the stay is completed</li></ul></td><td valign="top"><ul><li>EntrantRole</li><li>OwnerRole</li><li>Campsite</li><li>Availability</li><li>WaitlistEntry</li><li>Notification</li><li>Message</li><li>Rating</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know its Firestore document ID, entrant user ID, campsite ID, and optional winning lottery ID (null if booked directly)</li><li>Know the stay dates (<code>startDate</code>, <code>endDate</code>), party size, total price, creation timestamp, and contact details</li><li>Know its lifecycle status via <code>ReservationStatus</code>: <code>ACTIVE</code> (confirmed), <code>CANCELLED</code>, or <code>REJECTED</code> (alongside completed past stays)</li><li>Record that the entrant accepted the campsite rules (<code>rulesAccepted</code>) and when (<code>rulesAcceptedAt</code>) before persisting</li><li>Validate required booking fields (<code>validate()</code>: non-blank user/campsite IDs, party size &ge; 1, non-negative total price, and rules acceptance)</li><li>Apply a cancellation requested by the entrant, following the campsite&#x27;s cancellation policy</li><li>Apply a rejection by the owner, which notifies the entrant</li><li>Provide reservation details for booking confirmations, cancellation confirmations, and CSV export</li><li>Allow a rating once the stay is completed</li></ul></td><td valign="top"><ul><li>EntrantRole</li><li>OwnerRole</li><li>Campsite</li><li>Availability</li><li>ReservationStatus</li><li>ReservationRepository</li><li>WaitlistEntry</li><li>Notification</li><li>Message</li><li>Rating</li></ul></td></tr>
 </table>
 
 <table>
@@ -134,25 +134,31 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">WaitlistEntry</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Link one entrant to one specific lottery waitlist</li><li>Know the entrant's user ID and resolved display name</li><li>Know when the entrant joined, so the waitlist can be sorted chronologically</li><li>Know the entrant's party size (defaults to 1, requires &ge; 1)</li><li>Record whether the entrant agreed to campsite rules and the exact timestamp of agreement (<code>rulesAcceptedAt</code>)</li><li>Validate that all required fields (IDs, party size &ge; 1, campsite rules acceptance) are satisfied before persistence</li><li>Know its lifecycle status: <code>WAITING</code>, <code>WON</code>, <code>LOST</code>, <code>DECLINED</code>, or <code>RESERVED</code></li><li>Record whether a winner reserved or declined their draw invitation, and expire the win if the booking window ends</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>WaitlistStatus</li><li>Campsite</li><li>Reservation</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Link one entrant to one specific lottery waitlist</li><li>Know the entrant's user ID and resolved display name</li><li>Know when the entrant joined, so the waitlist can be sorted chronologically</li><li>Know the entrant's party size (defaults to 1, requires &ge; 1)</li><li>Record whether the entrant agreed to campsite rules and the exact timestamp of agreement (<code>rulesAcceptedAt</code>)</li><li>Validate that all required fields (IDs, party size &ge; 1, campsite rules acceptance) are satisfied before persistence (<code>validate()</code>)</li><li>Know its lifecycle status: <code>WAITING</code>, <code>WON</code>, <code>LOST</code>, <code>DECLINED</code>, or <code>RESERVED</code></li><li>Record whether a winner reserved or declined their draw invitation, and expire the win if the booking window ends</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>WaitlistStatus</li><li>Campsite</li><li>Reservation</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">WaitlistRepository (Interface)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define real-time observation flow of all waitlist entries for a given lottery</li><li>Define real-time observation flow for a specific user's waitlist entry in a lottery</li><li>Retrieve an entrant's existing entry or all entries for a lottery</li><li>Retrieve the current total count of entrants enrolled in a lottery</li><li>Persist new or updated waitlist entry records after model validation</li><li>Delete an entrant's record when they leave the waiting list</li><li>Enforce business validation rules for joining: verify positive party size, verify mandatory rules acceptance, and verify that lottery capacity has not been exceeded</li></ul></td><td valign="top"><ul><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Define real-time observation flow of all waitlist entries for a given lottery (<code>observeForLottery</code>)</li><li>Define real-time observation flow for a specific user's waitlist entry in a lottery (<code>observeEntry</code>)</li><li>Retrieve an entrant's existing entry (<code>getEntry</code>), all entries for a lottery (<code>getEntriesForLottery</code>), or total entry count (<code>getEntryCount</code>)</li><li>Persist new or updated waitlist entry records after model validation (<code>save</code>)</li><li>Delete an entrant's record when they leave the waiting list (<code>deleteEntry</code> / <code>leaveWaitlist</code>)</li><li>Update an entrant's waitlist lifecycle status (<code>updateStatus</code> to <code>WON</code>, <code>DECLINED</code>, <code>RESERVED</code>, etc.)</li><li>Enforce business validation rules for joining (<code>joinWaitlist</code>): verify positive party size, verify mandatory rules acceptance, and verify that lottery capacity has not been exceeded</li></ul></td><td valign="top"><ul><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">FirestoreWaitlistRepository</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> using Firebase Firestore</li><li>Map lottery entries to the Firestore subcollection path: <code>lotteries/{lotteryId}/entries/{userId}</code></li><li>Provide continuous real-time data streaming using Firestore snapshot listeners and Kotlin callback flows</li><li>Safely detach snapshot listeners on flow cancellation to prevent memory leaks</li><li>Sort entrant records in memory chronologically by join timestamp (earliest first)</li><li>Evaluate existing waitlist entry count against <code>maxCapacity</code> and reject enrollments exceeding capacity</li><li>Validate campsite rules acceptance before writing new entrant records to Firestore</li><li>Delete entrant documents from the subcollection upon voluntary withdrawal</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> using Firebase Firestore</li><li>Map lottery entries to the Firestore subcollection path: <code>lotteries/{lotteryId}/entries/{userId}</code></li><li>Provide continuous real-time data streaming for all entries or a single user's entry using Firestore snapshot listeners and Kotlin callback flows</li><li>Safely detach snapshot listeners on flow cancellation to prevent memory leaks</li><li>Sort entrant records in memory chronologically by join timestamp (earliest first)</li><li>Evaluate existing waitlist entry count against <code>maxCapacity</code> and reject enrollments exceeding capacity</li><li>Validate campsite rules acceptance before writing new entrant records to Firestore</li><li>Update entry status fields (<code>updateStatus</code>) or delete entrant documents from the subcollection upon voluntary withdrawal</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FakeWaitlistRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> in memory with sample waitlist entries (<code>TestWaitlistEntries.all</code>) for unit tests and Compose previews</li><li>Simulate real-time updates via <code>MutableStateFlow</code> for observing entries, joining with validation/capacity checks, leaving, and updating entry status</li><li>Expose an optional <code>failure</code> exception property to test error handling paths</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">WaitlistExceptions (Domain Errors)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Provide strongly typed domain exceptions for waitlist constraint violations</li><li><code>WaitlistFullException</code>: Signal that an entrant cannot join because the lottery has reached its configured maximum capacity limit</li><li><code>RulesNotAcceptedException</code>: Signal that an entrant cannot join because they did not explicitly check and accept the campsite policies</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>FirestoreWaitlistRepository</li><li>WaitlistViewModel</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Provide strongly typed domain exceptions for waitlist constraint violations</li><li><code>WaitlistFullException</code>: Signal that an entrant cannot join because the lottery has reached its configured maximum capacity limit</li><li><code>RulesNotAcceptedException</code>: Signal that an entrant cannot join because they did not explicitly check and accept the campsite policies</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>FirestoreWaitlistRepository</li><li>FakeWaitlistRepository</li><li>WaitlistViewModel</li></ul></td></tr>
 </table>
 
 <table>
@@ -170,31 +176,101 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">WaitlistViewModel</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Act as the primary state holder and business controller for waitlist interactions</li><li>Observe the active lottery from <code>LotteryRepository</code> and associated campsite from <code>CampsiteRepository</code></li><li>Observe real-time waitlist status and all entrants from <code>WaitlistRepository</code></li><li>Resolve current user identity and display name from <code>UserRepository</code></li><li>Expose reactive state streams (<code>uiState</code>, <code>entrants</code>, <code>lottery</code>, <code>campsite</code>)</li><li>Handle entrant agreement changes for campsite rules</li><li>Validate preconditions and execute waitlist enrollment via <code>joinWaitlist()</code></li><li>Handle entrant voluntary cancellation via <code>leaveWaitlist()</code></li><li>Catch domain errors (<code>WaitlistFullException</code>, <code>RulesNotAcceptedException</code>) and map them to friendly UI messages</li><li>Provide error dismissal and manual state refresh actions</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>WaitlistUiState</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>User</li><li>CurrentUser</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Act as the primary state holder and business controller for waitlist interactions</li><li>Observe the active lottery from <code>LotteryRepository</code> and associated campsite from <code>CampsiteRepository</code></li><li>Observe real-time waitlist status and all entrants sorted by join date from <code>WaitlistRepository</code></li><li>Resolve current user identity and display name from <code>UserRepository</code></li><li>Expose reactive state streams (<code>uiState</code>, <code>entrants</code>, <code>lottery</code>, <code>campsite</code>)</li><li>Handle entrant agreement changes for campsite rules (<code>onRulesAgreementChanged</code>)</li><li>Validate preconditions—including rules acceptance, capacity, and registration window status (<code>registrationWindow</code>)—before joining via <code>joinWaitlist()</code></li><li>Handle entrant voluntary withdrawal via <code>leaveWaitlist()</code></li><li>Allow a winner to decline their lottery invitation via <code>declineWin()</code>, setting status to <code>DECLINED</code></li><li>Catch domain errors (<code>WaitlistFullException</code>, <code>RulesNotAcceptedException</code>) and map them to friendly UI messages</li><li>Provide error dismissal (<code>clearError</code>) and manual state refresh (<code>refresh</code>) actions</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>RegistrationWindow</li><li>WaitlistUiState</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>User</li><li>CurrentUser</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
 </table>
 
 <table>
-<tr><th colspan="2">WaitlistScreen (UI Controller)</th></tr>
+<tr><th colspan="2">WaitlistScreen / LotteryWaitlistScreen (UI Controllers)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Serve as the top-level screen controller for entrant lottery participation (US 01.01.06, 01.02.01, 01.02.02)</li><li>Connect navigation arguments (campsite ID and optional lottery ID) to <code>WaitlistViewModel</code></li><li>Observe <code>WaitlistUiState</code> and drive layout transitions</li><li>Display campsite header details, lottery dates, and remaining capacity</li><li>Embed <code>RulesAgreementSection</code> and <code>JoinLotterySection</code></li><li>Route back navigation and entrant roster inspection via <code>TrailsTopBar</code></li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistUiState</li><li>TrailsTopBar</li><li>JoinLotterySection</li><li>RulesAgreementSection</li></ul></td></tr>
+<tr><td valign="top"><ul><li><code>WaitlistScreen</code>: Serve as the top-level screen controller for entrant lottery participation (US 01.01.06, 01.02.01, 01.02.02, 01.04.03)</li><li>Connect navigation arguments (campsite ID and optional lottery ID) to <code>WaitlistViewModel</code> and observe <code>WaitlistUiState</code></li><li>Restrict "View Entrants List" access to the lottery's owners and participating collaborator owners</li><li>Embed <code>RulesAgreementSection</code> and <code>JoinLotterySection</code>, routing winner claims dynamically to <code>SelectCampsiteScreen</code> (multi-site) or <code>ReserveDatesScreen</code> (single-site), and winner declines to <code>declineWin()</code></li><li><code>LotteryWaitlistScreen</code>: Lightweight navigation wrapper bridging a <code>lotteryId</code> route argument to <code>WaitlistEntrantsScreen</code></li><li>Route back navigation and entrant roster inspection via <code>TrailsTopBar</code></li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistUiState</li><li>WaitlistRoutes</li><li>TrailsTopBar</li><li>JoinLotterySection</li><li>RulesAgreementSection</li><li>WaitlistEntrantsScreen</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">WaitlistEntrantsScreen (UI Controller)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Serve as the screen controller for inspecting lottery entrants (US 02.09.01, 02.11.01)</li><li>Observe real-time list of enrolled entrants and lottery parameters from <code>WaitlistViewModel</code></li><li>Display header metrics: total entrants count, available winner spots, draw date, and registration close date</li><li>Render chronologically sorted entrant cards showing user initials, name, party size, and join date</li><li>Display empty state indicator when no entrants have entered the lottery</li><li>Provide standard top bar navigation back to previous screens</li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>TrailsTopBar</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Serve as the screen controller for inspecting lottery entrants (US 02.09.01, 02.11.01)</li><li>Observe real-time list of enrolled entrants and lottery parameters from <code>WaitlistViewModel</code></li><li>Display header metrics: total entrants count, available winner spots, draw date, and registration close date</li><li>Render chronologically sorted entrant cards showing user initials, name, party size, and join date</li><li>Surface error messages via snackbar and display an empty state indicator when no entrants have joined</li><li>Provide top bar back navigation and support entrant notification hooks (<code>onNotifyClick</code>)</li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>TrailsTopBar</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">JoinLotterySection (Component Controller)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Reusable UI section presenting join/leave controls across waitlist and campsite details screens</li><li>Display loading indicator when waitlist status is being verified</li><li>Render join button when not on waitlist, gated by rules agreement</li><li>Display capacity full warning banner when lottery capacity is reached</li><li>Render active waitlist badge with join timestamp and "Leave Lottery Pool" button when already waitlisted</li><li>Render error banners with dismiss controls upon operation failures</li></ul></td><td valign="top"><ul><li>WaitlistUiState</li><li>WaitlistEntry</li><li>WaitlistViewModel</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Reusable UI section presenting join, leave, claim, and decline controls across waitlist and campsite details screens</li><li>Display loading indicator when waitlist status is being verified</li><li>Render join button when not on waitlist, gated by rules agreement, lottery availability, and registration window status (<code>registrationClosedLabel</code>)</li><li>Display capacity full warning banner when lottery capacity is reached</li><li>Switch appearance by <code>WaitlistStatus</code>: render active waitlist badge and "Leave Lottery Pool" button when <code>WAITING</code>; render winner banner with "Claim Reservation" and "Decline Win" buttons when <code>WON</code>; render declined or confirmed status banners when <code>DECLINED</code> or <code>RESERVED</code></li><li>Render error banners upon operation failures</li></ul></td><td valign="top"><ul><li>WaitlistUiState</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistViewModel</li><li>RegistrationWindow</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">RulesAgreementSection</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Display campsite rules, quiet hours, and cancellation policies to the entrant</li><li>Render mandatory acknowledgment checkbox ("I have read and agree to follow these campsite rules")</li><li>Communicate checkbox state toggles back to the controller</li><li>Prevent entrant from proceeding to join the lottery until rules are accepted</li></ul></td><td valign="top"><ul><li>Campsite</li><li>WaitlistViewModel</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Display campsite rules, quiet hours, and cancellation policies to the entrant inside a scrollable card</li><li>Render mandatory acknowledgment checkbox ("I have read and agree to follow these campsite rules") with dynamic helper text</li><li>Communicate checkbox state toggles back to the controller</li><li>Prevent entrant from joining a lottery or confirming a reservation until rules are accepted</li></ul></td><td valign="top"><ul><li>Campsite</li><li>WaitlistViewModel</li><li>ConfirmReservationScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">WaitlistRoutes / waitlistGraph (Navigation)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define route constants and argument-safe route builder helpers for all waitlist and booking screens (<code>LOTTERY_WAITLIST</code>, <code>WAITLIST_SCREEN</code>, <code>WAITLIST_ENTRANTS</code>, <code>SELECT_CAMPSITE</code>, <code>RESERVE_DATES</code>, <code>CONFIRM_RESERVATION</code>, <code>CONFIRM_RESERVATION_DETAILS</code>)</li><li>Register composable destinations into the shared <code>NavGraphBuilder</code> and parse route parameters cleanly</li></ul></td><td valign="top"><ul><li>WaitlistScreen</li><li>LotteryWaitlistScreen</li><li>WaitlistEntrantsScreen</li><li>SelectCampsiteScreen</li><li>ReserveDatesScreen</li><li>ConfirmReservationScreen</li></ul></td></tr>
+</table>
+
+---
+
+## Booking & Reservation Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">ReservationStatus (Enum)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define the lifecycle status values for confirmed campsite reservations</li><li><code>ACTIVE</code>: Reservation is confirmed and active</li><li><code>CANCELLED</code>: Reservation was cancelled by the entrant or owner</li><li><code>REJECTED</code>: Reservation was rejected or revoked by an owner or administrator</li></ul></td><td valign="top"><ul><li>Reservation</li><li>ReservationRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ReservationRepository (Interface)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define real-time flows for observing all reservations at a campsite (<code>observeForCampsite</code>) or held by a user (<code>observeForUser</code>)</li><li>Retrieve a single reservation by ID (<code>getById</code>)</li><li>Persist new or updated reservations and return the stored document ID (<code>save</code>)</li><li>Update the lifecycle status of an existing reservation (<code>updateStatus</code>) or delete a reservation permanently (<code>delete</code>)</li></ul></td><td valign="top"><ul><li>Reservation</li><li>ReservationStatus</li><li>FirestoreReservationRepository</li><li>FakeReservationRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FirestoreReservationRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Implement <code>ReservationRepository</code> backed by the Firestore <code>reservations</code> collection</li><li>Initialize Firestore lazily so JVM unit tests never prematurely touch Firebase</li><li>Stream real-time campsite and user reservations via snapshot listeners and Kotlin callback flows, cleaning up listeners on cancellation</li><li>Generate a document ID if missing or overwrite by ID when saving, update status strings, and delete documents</li><li>Log and recover gracefully with empty streams/null results on Firestore errors</li></ul></td><td valign="top"><ul><li>ReservationRepository</li><li>Reservation</li><li>ReservationStatus</li><li>Collections</li><li>Firebase Firestore</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FakeReservationRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Implement <code>ReservationRepository</code> in memory seeded with <code>TestReservations.all</code> for local testing and Compose previews</li><li>Support real-time flows, lookups, saving, status updates, and deletion in memory</li><li>Expose an optional <code>failure</code> exception hook to test error states</li></ul></td><td valign="top"><ul><li>ReservationRepository</li><li>Reservation</li><li>ReservationStatus</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">SelectCampsiteViewModel / SelectCampsiteUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Manage loading, error, and success states (<code>SelectCampsiteUiState</code>) for multi-campsite lottery winners (US 01.04.02, 02.04.02)</li><li>Verify whether the user already holds an active reservation for the lottery and fail with an expired-invitation error if already booked</li><li>Load the winning <code>Lottery</code> and resolve all <code>Campsite</code> objects listed in <code>campsiteIds</code></li><li>Expose a <code>loadCampsites()</code> retry action when fetching fails</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>CurrentUser</li><li>Lottery</li><li>Campsite</li><li>SelectCampsiteScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">SelectCampsiteScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Display the list of eligible campsites won in a multi-site lottery, separated by green "OR" dividers (<code>AlternativeDivider</code>)</li><li>Render campsite cards (<code>CampsiteSelectionCard</code>) showing photo, name, location, occupancy, and nightly rate with a selection button</li><li>Handle loading spinner and error/retry states (including expired invitations)</li><li>Navigate to <code>ReserveDatesScreen</code> with the selected campsite and lottery ID</li></ul></td><td valign="top"><ul><li>SelectCampsiteViewModel</li><li>SelectCampsiteUiState</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ReserveDatesViewModel / ReserveDatesUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Compute open booking days by intersecting campsite availability with the lottery booking window, removing past days, and subtracting already-booked days from campsite and user reservations</li><li>Detect if the entrant already has an active reservation for the lottery and mark the invitation expired (<code>isExpired = true</code>), disabling progression (<code>canProceed</code>)</li><li>Prefill entrant contact details (name, email, phone) from <code>UserRepository</code> and manage form edits and guest counts within campsite occupancy bounds</li><li>Handle contiguous open date-range selection via <code>onDayTapped()</code></li><li>Allow the winner to decline the lottery invitation via <code>declineLottery()</code>, updating waitlist status to <code>DECLINED</code> and marking the win notification expired in Firestore</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>CurrentUser</li><li>ReserveDatesScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ReserveDatesScreen / WinnerAvailabilityCalendar</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Display entrant contact inputs, guest count stepper, and an interactive calendar (<code>WinnerAvailabilityCalendar</code>) showing open, selected, and red booked/conflicting days</li><li>Surface expired-invitation warning banners and double-booking notes</li><li>Navigate to <code>ConfirmReservationScreen</code> with chosen dates, guest count, and contact details when "Reserve" is tapped</li><li>Present a confirmation dialog before invoking <code>declineLottery()</code> when "Decline Lottery" is tapped</li></ul></td><td valign="top"><ul><li>ReserveDatesViewModel</li><li>ReserveDatesUiState</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ConfirmReservationScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load campsite metadata, rules, and cancellation policy for final booking review (US 01.04.01, 01.04.02, 02.11.01)</li><li>Display a booking summary (campsite photo, stay dates, night count, guest count, dynamically computed total price) alongside <code>RulesAgreementSection</code></li><li>Validate against overlapping active reservations for the current user before saving</li><li>Persist the confirmed <code>Reservation</code> via <code>ReservationRepository</code>, update the waitlist entry to <code>WaitlistStatus.RESERVED</code>, and mark the lottery win notification as <code>expired = true</code> in Firestore</li><li>Pop intermediate booking screens cleanly back to the notifications or reservations list upon confirmation</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ReservationRepository</li><li>WaitlistRepository</li><li>RulesAgreementSection</li><li>Reservation</li><li>WaitlistStatus</li><li>TrailsTopBar</li><li>CurrentUser</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">FirebaseTestSeeder</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Seed genuine Firestore documents on demand (campsites, multi-site win, single-site win, and lost lotteries, waitlist entries, and winner/loser notifications) for end-to-end testing without waiting for scheduled draws</li><li>Purge legacy sample keys and stale entrant reservations before seeding to avoid duplicate cards</li><li>Provide <code>cleanAll()</code> to remove seeded test lotteries, waitlist entries, test notifications, and entrant reservations from Firestore to restore a clean default state</li></ul></td><td valign="top"><ul><li>Firebase Firestore</li><li>Collections</li><li>Lottery</li><li>WaitlistEntry</li><li>Notification</li><li>Reservation</li></ul></td></tr>
 </table>
 
 ---
@@ -228,7 +304,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">AppContainer</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Create one shared instance of each repository for the whole app</li><li>Choose the fake or Firestore implementation in one place, so no screen changes when the data source changes</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>UserRepository</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Create one shared instance of each repository for the whole app</li><li>Choose the fake or Firestore implementation in one place, so no screen changes when the data source changes</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>ReservationRepository</li><li>UserRepository</li></ul></td></tr>
 </table>
 
 <table>
@@ -448,6 +524,12 @@ The user stories and the app screens use slightly different words for the same t
 <tr><th colspan="2">BottomBar</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Draw the 4 icon-only tabs from the Figma designs in TrailGreen, with the unselected tabs dimmed</li><li>Report which tab was tapped</li><li>Give each tab a content description for accessibility</li></ul></td><td valign="top"><ul><li>BottomNavTab</li><li>TrailsApp</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">TrailsTopBar (Shared Component)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Provide a consistent top app bar across waitlist, booking, campsite, discovery, and admin screens</li><li>Support either a plain string title (with optional subtitle) or a custom composable title slot</li><li>Render optional back navigation (standard back arrow or chevron) and right-side action buttons or custom action slots</li></ul></td><td valign="top"><ul><li>WaitlistScreen</li><li>WaitlistEntrantsScreen</li><li>SelectCampsiteScreen</li><li>ReserveDatesScreen</li><li>ConfirmReservationScreen</li><li>Admin screens</li></ul></td></tr>
 </table>
 
 <table>
