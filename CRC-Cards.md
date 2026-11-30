@@ -58,13 +58,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Campsite</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its name, location, map coordinates, and owner</li><li>Know its description/amenities, tags, rules, and cancellation policy</li><li>Know its maximum occupancy and price per night</li><li>Know its optional promo image</li><li>Know its average rating and number of ratings</li><li>Know whether it is currently part of a lottery</li><li>Validate its own fields before saving: name, location, description, rules and cancellation policy required, occupancy &ge; 1, price &ge; 0, and a valid map pin</li><li>Match search and filter criteria (name or place, dates, number of guests)</li><li>Provide summary information (name, location, maximum occupancy, rating) for lists and previews, and full details for its details screen</li><li>Provide its unique QR code</li><li>When removed, cancel its upcoming reservations so the guests are notified</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>Availability</li><li>Lottery</li><li>QRCode</li><li>Image</li><li>Rating</li><li>Reservation</li><li>CampsiteRepository</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know its name, location name, map coordinates (latitude/longitude), and owner ID</li><li>Know its description/amenities, tags, rules, and cancellation policy</li><li>Know its maximum occupancy and price per night</li><li>Know its optional promo image URL (uploaded through <code>ImageRepository</code>)</li><li>Know the date ranges it is open (<code>availability</code>)</li><li>Know its average rating and number of ratings</li><li>Know which lottery it is currently in (<code>activeLotteryId</code>), if any</li><li>Validate its own fields before saving (<code>validate()</code>): name, location, description, rules and cancellation policy required, occupancy &ge; 1, price &ge; 0, and a valid map pin</li><li>Match search and filter criteria (name or place, dates, number of guests)</li><li>Provide summary information (name, location, maximum occupancy, rating) for lists and previews, and full details for its details screen</li><li>Provide the ID its unique QR code links to</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>Availability</li><li>Lottery</li><li>QRCode</li><li>Image</li><li>Rating</li><li>Reservation</li><li>CampsiteRepository</li><li>ImageRepository</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">Availability</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the date ranges the owner has marked the campsite as open (stored on the Campsite as a list of start/end ranges)</li><li>Convert between those ranges and the day-by-day selection on the register/edit calendar</li><li>Require at least one open date before a campsite can be saved</li><li>(Planned) Know which dates are booked, check whether a requested range is free, and mark or free dates when a reservation is made, cancelled or rejected</li><li>(Planned) Supply the open dates a lottery winner can pick from</li></ul></td><td valign="top"><ul><li>Campsite</li><li>AvailabilityCalendar</li><li>CampsiteFormFields</li><li>Reservation</li><li>Lottery</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know the date ranges the owner has marked the campsite as open (stored on the Campsite as a list of start/end ranges)</li><li>Convert between those ranges and the day-by-day selection on the register/edit calendar (<code>availabilityToDays</code>, <code>daysToAvailability</code>), using day keys (<code>dayKey</code>, <code>toDayKey</code>, <code>todayKey</code>)</li><li>Require at least one open date before a campsite can be saved</li><li>Work out which days are booked from the campsite&#x27;s ACTIVE reservations, start to end inclusive (<code>bookedDayKeys</code>), and which open days are still free (<code>openDayKeys</code>) (US 02.06.01)</li><li>Lock booked days so the owner can&#x27;t close them while editing</li><li>Treat days before today as no longer open, without changing the saved availability (<code>upcomingDays</code>)</li><li>Group days into consecutive runs for display, e.g. &quot;May 15&ndash;16&quot; (<code>consecutiveRuns</code>, <code>formatDayRuns</code>)</li><li>Supply the open, upcoming days a lottery winner can pick from</li></ul></td><td valign="top"><ul><li>Campsite</li><li>AvailabilityCalendar</li><li>CampsiteFormFields</li><li>Reservation</li><li>Lottery</li><li>BookedDatesViewModel</li><li>ReserveDatesViewModel</li></ul></td></tr>
 </table>
 
 <table>
@@ -366,13 +366,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">CampsiteRepository (Interface)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define real-time observation of all campsites, an owner's campsites, and a single campsite by ID</li><li>Fetch one campsite once by ID</li><li>Save a new or edited campsite and return its ID</li><li>(Planned, final part) Upload a campsite photo and return its stored URL</li><li>Let screens and ViewModels depend only on this interface, so the fake and Firestore versions can be swapped</li></ul></td><td valign="top"><ul><li>Campsite</li><li>FakeCampsiteRepository</li><li>FirestoreCampsiteRepository</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Define real-time observation of all campsites, an owner&#x27;s campsites, and a single campsite by ID</li><li>Fetch one campsite once by ID</li><li>Save a new or edited campsite and return its ID</li><li>Delete a campsite by ID</li><li>Let screens and ViewModels depend only on this interface, so the fake and Firestore versions can be swapped</li></ul></td><td valign="top"><ul><li>Campsite</li><li>FakeCampsiteRepository</li><li>FirestoreCampsiteRepository</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">FirestoreCampsiteRepository</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> using the Firestore <code>campsites</code> collection</li><li>Stream live updates with snapshot listeners and Kotlin callback flows, removing listeners when the flow is cancelled</li><li>Query an owner's campsites by <code>ownerId</code></li><li>Create a new document ID for a new campsite, or overwrite the existing document on edit</li><li>Start Firebase lazily so JVM unit tests never touch it</li><li>On a Firestore error, log it and emit an empty result instead of crashing the app</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>CampsiteDocument</li><li>Campsite</li><li>Firebase Firestore</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> using the Firestore <code>campsites</code> collection</li><li>Stream live updates with snapshot listeners and Kotlin callback flows, removing listeners when the flow is cancelled</li><li>Query an owner&#x27;s campsites by <code>ownerId</code></li><li>Create a new document ID for a new campsite, or overwrite the existing document on edit</li><li>Delete a campsite document</li><li>Start Firebase lazily so JVM unit tests never touch it</li><li>On a Firestore error, log it and emit an empty result instead of crashing the app</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>CampsiteDocument</li><li>Campsite</li><li>Firebase Firestore</li></ul></td></tr>
 </table>
 
 <table>
@@ -384,7 +384,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">FakeCampsiteRepository</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> in memory with sample campsites for development and tests</li><li>Assign IDs to new campsites and replace existing ones on edit</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>Campsite</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> in memory with sample campsites (<code>TestCampsites</code>) for development and tests</li><li>Assign IDs to new campsites, replace existing ones on edit, and delete them</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>Campsite</li><li>TestCampsites</li></ul></td></tr>
 </table>
 
 <table>
@@ -402,13 +402,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">CampsiteFormViewModel / CampsiteFormFields</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Hold the register/edit form text as typed (US 02.01.01, 02.01.02, 02.01.03)</li><li>Prefill the form from an existing campsite when editing</li><li>Convert the form into a Campsite and show per-field errors from validation</li><li>Save through the repository and report success (with the new ID) or failure</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>Campsite</li><li>Availability</li><li>CampsiteFormScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Hold the register/edit form text as typed, including tags and open days (US 02.01.01, 02.01.02, 02.01.03)</li><li>Prefill the form from an existing campsite when editing</li><li>Take the photo picked with the shared image picker; on save, upload a newly picked photo to Storage (<code>ImageFolder.CAMPSITES</code>) and delete the photo it replaces</li><li>Observe the campsite&#x27;s reservations and lock its booked days on the calendar</li><li>Convert the form into a Campsite and show per-field errors from validation</li><li>Save through the repository and report success (with the new ID) or failure</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ImageRepository</li><li>ReservationRepository</li><li>Campsite</li><li>Availability</li><li>ImagePicker</li><li>CampsiteFormScreen</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">OwnerCampsiteViewModel</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe one campsite and its active lottery for the owner's details page (US 02.01.04)</li><li>Expose loading, not-found and loaded states</li><li>Format coordinates, open dates and rating for display</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>OwnerCampsiteScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Observe one campsite, its active lottery and its reservations for the owner&#x27;s details page (US 02.01.04)</li><li>Expose loading, not-found and loaded states</li><li>Format coordinates, open dates and rating for display</li><li>Provide the booked days so the calendar shows them in red</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>ReservationRepository</li><li>Availability</li><li>OwnerCampsiteScreen</li></ul></td></tr>
 </table>
 
 <table>
@@ -420,13 +420,43 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">AvailabilityCalendar</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Show a month calendar and let the owner tap days to mark them open or closed</li><li>Move between months</li><li>Show the open dates read-only on the owner's details page</li></ul></td><td valign="top"><ul><li>Availability</li><li>CampsiteFormScreen</li><li>OwnerCampsiteScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Show a month calendar and let the owner tap days to mark them open or closed</li><li>Move between months</li><li>Show booked days in red and locked; grey out and lock days before today, even if they were marked open</li><li>Show a footer with the month&#x27;s open and booked counts, e.g. &quot;8 open &middot; 2 booked (May 15&ndash;16)&quot;</li><li>Show the open dates read-only on the owner&#x27;s details page</li></ul></td><td valign="top"><ul><li>Availability</li><li>CampsiteFormScreen</li><li>OwnerCampsiteScreen</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">Campsite screens (Hosting, Form, Owner details)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>HostingScreen</code>: list the owner's campsites with search and an Add button</li><li><code>CampsiteFormScreen</code>: register or edit a campsite (details, open dates, map pin, tags, rules, cancellation policy)</li><li><code>OwnerCampsiteScreen</code>: show full campsite details, Edit and Create lottery, and the "now live" dialog after publishing</li><li>Stay stateless: draw the given state and pass user actions up to the ViewModel</li></ul></td><td valign="top"><ul><li>HostingViewModel</li><li>CampsiteFormViewModel</li><li>OwnerCampsiteViewModel</li><li>CampsiteMap</li><li>AvailabilityCalendar</li></ul></td></tr>
+<tr><td valign="top"><ul><li><code>HostingScreen</code>: the owner&#x27;s home with three tabs: Campsites (list with search and an Add button), Lotteries, and My Reservations</li><li><code>CampsiteFormScreen</code>: register or edit a campsite (photo, details, open dates, map pin, tags, rules, cancellation policy)</li><li><code>OwnerCampsiteScreen</code>: show full campsite details with booked days in red, the shareable QR code, Edit, Create lottery and &quot;View booked dates&quot;, and the &quot;now live&quot; dialog after publishing</li><li>Stay stateless: draw the given state and pass user actions up to the ViewModel</li></ul></td><td valign="top"><ul><li>HostingViewModel</li><li>CampsiteFormViewModel</li><li>OwnerCampsiteViewModel</li><li>OwnerReservationsScreen</li><li>BookedDatesScreen</li><li>CampsiteMap</li><li>AvailabilityCalendar</li><li>CampsiteQrCard</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">BookedDatesViewModel / BookedDatesUiState / BookedDatesScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Let the owner pick one of their campsites and see its booked dates on a month calendar (US 02.06.01)</li><li>Observe the campsite&#x27;s reservations and work out booked and open days for each month</li><li>Summarize the month, e.g. &quot;1 reservation &middot; 2 of 10 open nights booked&quot; (<code>monthSummary</code>)</li><li>Open on the first month with bookings or open days (<code>initialBookedMonth</code>)</li><li>Tap a red day to show who booked it (<code>reservationOn</code>) and open that reservation</li><li>Show an empty state with &quot;Edit availability&quot; when the campsite has no open dates</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ReservationRepository</li><li>UserRepository</li><li>Availability</li><li>CurrentUser</li><li>ReservationDetailsScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">OwnerReservationsViewModel / OwnerReservationsUiState / OwnerReservationsScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>List reservations across the owner&#x27;s campsites, filterable by one campsite or all (US 02.07.01, 02.07.02, 02.07.03)</li><li>Sort each reservation into Active (upcoming ACTIVE), Past (finished stays) or Cancelled (cancelled or rejected) (<code>reservationFilterOf</code>)</li><li>Build each row with guest name, campsite, stay dates, nights, guests and reference (<code>buildOwnerReservationItems</code>, <code>formatStayDates</code>, <code>nightsOf</code>, <code>reservationReference</code>)</li><li>Show a banner after a reservation is rejected</li><li>Open a reservation&#x27;s details when tapped</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ReservationRepository</li><li>UserRepository</li><li>CurrentUser</li><li>HostingScreen</li><li>ReservationDetailsScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ReservationDetailsViewModel / ReservationDetailsUiState / ReservationDetailsScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show one reservation with its guest, campsite, stay dates, party size, total and status</li><li>Let the owner reject an upcoming active reservation after a confirmation dialog (US 02.08.01): set it to <code>REJECTED</code>, which frees its booked days</li><li>Notify the guest of the rejection (<code>rejectionNotice</code>) unless they opted out of notifications</li><li>Report rejecting, done (with a summary for the banner) or failed with Try again; disable Reject for past or already cancelled stays</li><li>Open a chat with the guest (&quot;Message entrant&quot;, US 02.12.01)</li></ul></td><td valign="top"><ul><li>ReservationRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>NotificationRepository</li><li>Reservation</li><li>ReservationStatus</li><li>MessagingRoutes</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ImageRepository (Interface) / FirebaseImageRepository / FakeImageRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>One shared photo uploader for campsite photos and profile photos (US 02.01.02, 01.08.02)</li><li>Upload a picked photo into a folder (<code>ImageFolder.CAMPSITES</code> or <code>PROFILES</code>) and return its download URL</li><li>Delete a stored photo by URL; ignore URLs that aren&#x27;t in Storage and photos that are already gone</li><li>List every stored photo (<code>listAll</code>) so an admin can browse and remove them (US 03.06.01)</li><li><code>FirebaseImageRepository</code>: use Firebase Storage, signing in anonymously first if needed so Storage rules allow the write</li><li><code>FakeImageRepository</code>: keep photos in memory for tests</li></ul></td><td valign="top"><ul><li>ImageFolder</li><li>StoredImage</li><li>CampsiteFormViewModel</li><li>ProfileViewModel</li><li>AdminRemoval</li><li>Firebase Storage</li><li>FirebaseAuth</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ImagePicker (<code>rememberImagePicker</code>)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Open the system photo picker (images only) and hand back the picked photo&#x27;s local URI</li><li>Be reused by the campsite form, Edit profile and Sign up so every photo goes through the same picker and uploader</li></ul></td><td valign="top"><ul><li>CampsiteFormScreen</li><li>EditProfileScreen</li><li>SignUpScreen</li><li>ImageRepository</li></ul></td></tr>
 </table>
 
 ---
