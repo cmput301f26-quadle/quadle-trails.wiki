@@ -698,7 +698,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">BottomBar</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Draw the 4 icon-only tabs from the Figma designs in TrailGreen, with the unselected tabs dimmed</li><li>Report which tab was tapped</li><li>Give each tab a content description for accessibility</li></ul></td><td valign="top"><ul><li>BottomNavTab</li><li>TrailsApp</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Draw the 4 icon-only tabs from the Figma designs in TrailGreen, with the unselected tabs dimmed</li><li>Report which tab was tapped</li><li>Give each tab a content description for accessibility</li></ul></td><td valign="top"><ul><li>BottomNavTab</li><li>Keep the Settings tab highlighted on Device profile and Choose a mode (US 03.11.01)</li><li>TrailsApp</li></ul></td></tr>
 </table>
 
 <table>
@@ -716,5 +716,5 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Shell screens (Settings, Notifications, Messages)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Settings: link to the user's profile and to the App policy &amp; guidelines</li><li>Notifications and Messages: show an empty state until notification and message lists are built (Part 4)</li></ul></td><td valign="top"><ul><li>ProfileRoutes</li><li>AdminRoutes</li><li>TrailsTopBar</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Settings: link to the user's profile and to the App policy &amp; guidelines</li><li>Notifications and Messages: host the live lists built in Part 4 by Aarav, Kasey and Neaz, and show an empty state when there is nothing yet</li></ul></td><td valign="top"><ul><li>ProfileRoutes</li><li>AdminRoutes</li><li>TrailsTopBar</li></ul></td></tr>
 </table>
