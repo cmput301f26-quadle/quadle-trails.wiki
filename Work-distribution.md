@@ -66,3 +66,29 @@ All team members contributed to the collective storyboard through their assigned
 | Chitkarsh | chitkarshrathi | Waitlist | 01.01.06, 01.02.01, 01.02.02, 02.09.01, 02.11.01 | `ui/waitlist/` (incl. `JoinLotterySection`, `RulesAgreementDialog`), Firestore `WaitlistRepository` |
 | Aarav | aarav-kapoor-cs | Identity, Profile & Roles | 01.07.03, 01.08.01, 01.09.01, 03.11.01 | `ui/profile/`, `data/fake/CurrentUser.kt`, Firestore `UserRepository` |
 | Zainab | zsaghir | Admin, Ratings & Policy | 01.11.01, 01.13.01, 03.04.01, 03.05.01 | `ui/admin/` (incl. `RatingSection`), Firestore `RatingRepository` |
+
+## Part 4 — Team Contributions
+
+| Name | GitHub | Category | User stories | Files / folders |
+|---|---|---|---|---|
+| Neaz | NeazMZ06 | Search & Discovery, QR codes & Messaging | 02.02.01, 01.12.01, 02.12.01, 01.14.01, 03.12.01 | `ui/discovery/`, `ui/qr/`, `ui/messaging/`, `data/model/Message.kt`, Firestore `MessageRepository` |
+| Ibrahim | ibr2309 | Campsite Management, Images, Bug Fixes & Testing | 01.08.02, 02.06.01, 02.07.01–02.07.03, 02.08.01 | `ui/campsite/` (incl. `BookedDatesScreen`, `OwnerReservationsScreen`, `ReservationDetailsScreen`), `FirebaseImageRepository`, `ui/common/ImagePicker.kt` |
+| Skanda | skandarajeev | Lottery & Automatic Draw | 02.04.08, 02.05.01, 02.04.06 (draw winners view) | `ui/lottery/` (incl. `LotterySharingScreen`), `FirestoreLotteryRepository`, `FirestoreLotteryCollaborationRepository` |
+| Chitkarsh | chitkarshrathi | Waitlist, Booking, Wow Factor, Bug Fixes & Testing | 01.04.01–01.04.03, 02.04.02, 02.11.01 (booking step), CampMatch & Rolling Lottery | `ui/waitlist/` (incl. `SelectCampsiteScreen`, `ReserveDatesScreen`, `RollingLotteryEnrollmentToggle`), `matcher/`, `FirestoreReservationRepository`, `FirestoreWaitlistRepository`, `data/testing/FirebaseTestSeeder.kt` |
+| Aarav | aarav-kapoor-cs | Identity, Profile & Notifications | 01.03.01, 01.03.02, 01.10.01, 02.10.01, 02.10.02, 01.07.03, 01.08.01, 01.09.01 | `ui/notification/` (`NotificationsTabViewModel`, `LotteryResultNotifications`), `ui/ownernotify/`, `FirestoreNotificationRepository`, `FirestoreSentNotificationRepository`, `FirestoreUserRepository` |
+| Zainab | zsaghir | Admin, Ratings & Reviews | 01.13.02, 03.03.01, 03.06.01, 03.07.01, 03.08.01, 03.09.01, 03.10.01 | `ui/admin/` (incl. `AdminImagesScreen`, `PolicyReviewScreen`, `NotificationLogScreen`, `AdminCampsiteScreen`, `RatingSubmitter`), `FirestoreRatingRepository`, `FirestoreReportRepository` |
+| Kasey | kcstarlight7 | My Reservations | 01.05.01, 01.05.02, 01.06.01, 01.06.02, 01.07.01, 01.07.02 | `ui/reservation/` (`ReservationList`, `ReservationViewModel`), initial `ui/notification/` (`NotificationList`, `NotificationViewModel`, `Notification`) |
+
+## Wow Factor — Team Contributions
+
+| Name | GitHub | Category | Features | Files / folders |
+|---|---|---|---|---|
+| Chitkarsh | chitkarshrathi | CampMatch & Rolling Lottery | Designed and implemented the full CampMatch recommendation engine (weighted matching, persistent camper preferences, Home & multi-site score badges and sorting) and Rolling Lottery system (24h invite windows, cutoff configuration, automatic decline/expiry refills, standby withdraw flow, and multi-camper test seeding/role switching) | `matcher/`, `ui/waitlist/` (`RollingLotteryEnrollmentToggle`, `ReserveDatesViewModel`, `SelectCampsiteViewModel`, `WaitlistViewModel`), `ui/discovery/` (`BrowseUiState`, `BrowseScreen`, `CampsiteSummaryCard`, `CampsiteDetailsScreen`), `ui/lottery/`, `ui/notification/`, `ui/testing/`, `data/model/` (`Lottery`, `WaitlistEntry`, `Notification`), `FirestoreWaitlistRepository`, `FakeWaitlistRepository`, `data/testing/FirebaseTestSeeder.kt`, `AppContainer` |
+| Ibrahim | ibr2309 | Bug Fixes & Integration Support | Assisted with bug fixes, code fixes, and resolving merge conflicts across CampMatch and Rolling Lottery | `ui/waitlist/`, `ui/discovery/`, `ui/campsite/` |
+
+## Bug Fixes & Testing — Team Contributions
+
+| Name | GitHub | Category | Contributions | Files / folders |
+|---|---|---|---|---|
+| Chitkarsh | chitkarshrathi | App-Wide Bug Fixes & Testing | Fixed bugs across waitlist, booking, notifications, discovery, navigation, and reservations; built end-to-end Firestore seeding (`FirebaseTestSeeder`) and debug role-switching support (`TestingRoleViewModel`, `TestingRoleGate`); wrote and ran unit/integration tests | `ui/waitlist/`, `ui/notification/`, `ui/discovery/`, `ui/navigation/`, `ui/reservation/`, `ui/shell/`, `ui/testing/`, `data/testing/FirebaseTestSeeder.kt`, `data/model/Notification.kt`, `data/fake/`, `FirestoreWaitlistRepository`, `app/src/test/` |
+| Ibrahim | ibr2309 | App-Wide Bug Fixes & Testing | Fixed bugs across campsite management, waitlist registration periods, and discovery; tested flows end-to-end and resolved branch merge conflicts | `ui/campsite/`, `ui/waitlist/` (`RegistrationWindow.kt`), `ui/discovery/`, `app/src/test/` |
