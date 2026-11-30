@@ -1,8 +1,9 @@
+
 # Sprint Planning
 
-Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns them, the time estimated and spent, and when they were finished. Meeting decisions are in [Meeting Logs](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs).
+Weekly sprint plans for Project Parts 3 and 4. Each sprint lists the tasks, who owns them, the time estimated and spent, and when they were finished. Meeting decisions are in [Meeting Logs](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Meeting-Logs).
 
-> Time-record note: Existing recorded hours have been preserved. Values added to previously blank time fields are sample estimates, including time spent, and should be confirmed by the task owners. Team story-selection hours represent meeting duration. Onboarding and code-review hours are per member.
+> Time-record note: Existing recorded hours have been preserved. Newly added estimates use 2–4 hour allocations. Time spent marked with an asterisk (*) represents an approximate estimate requiring confirmation by the task owner. Team story-selection hours represent meeting duration. Onboarding and code-review hours are per member.
 
 ---
 
@@ -79,7 +80,7 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 - **Merged:** 32 user stories, above the 31-story target from Meeting 4, plus the app shell (bottom navigation, theme, shared top bar, admin home).
 - **Storage:** campsites, lotteries and waitlists now use Firestore; users and ratings still use the fake repositories (Firestore versions planned for Part 4).
 - **Identity:** the app runs as sample users (Priya Sharma as Camper, Daniel Whitehorse as Owner, Morgan Lee as Admin), switched in the app from Settings → Profile → Device profile. Firebase anonymous sign-in is built and will be switched on in Part 4, together with storing users in Firestore.
-- **Still in review:** KDoc and header updates for the waitlist code.
+- **Still in review at the end of Sprint 2:** KDoc and header updates for the waitlist code.
 - **Halfway stories not started yet (moved to Part 4):** 01.03.01, 01.03.02 (win and lose notifications), 01.04.01 (see dates after winning), 01.12.01 and 02.02.01 (QR codes), 02.05.01 (draw winners).
 
 ---
@@ -88,7 +89,7 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 
 **Dates:** Nov 20 – Nov 27, 2026
 
-**Sprint goal:** Build the shared Part 4 data first (reservations, notifications, messages, reports, Firebase sign-in and Storage), then the remaining user stories on top of it, following the [Project Part 4](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Project-Part-4) plan. Every story is merged into `main` through a reviewed pull request, with unit tests, intent tests and KDoc.
+**Sprint goal:** Build the shared Part 4 data first (reservations, notifications, messages, reports, Firebase sign-in and Storage), then the remaining user stories on top of it, following the [Project Part 4](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Project-Part-4) plan. Merge the implemented stories into `main` with unit tests, intent tests and KDoc.
 
 | Task | Owner | User stories | Est. time | Time spent | Status | Done on |
 |---|---|---|---|---|---|---|
@@ -121,32 +122,136 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 
 - **Merged:** 31 of the 35 Part 4 stories, plus the shared Part 4 data: reservations, notifications, messages, reports, Firebase sign-in, users in Firestore and Firebase Storage.
 - **Part 3 gaps closed:** users saved in Firestore, rules agreement at the booking step, photo upload, booked days on the calendar, real QR codes, mode pill on every home screen, and removing a campsite also removes its ratings.
-- **Carried into Sprint 4:** admin image moderation (03.06.01, 03.03.01), notification logs (03.08.01), showing other people's reviews (01.13.02), the wow factor, generated KDoc, and the final full-app test.
+- **Carried into Sprint 4:** admin image moderation (03.06.01, 03.03.01), notification logs (03.08.01), showing other people's reviews (01.13.02), the wow factors, generated KDoc, and final full-app testing.
 
 ---
 
-## Sprint 4: Final stories, wow factor and documentation
+## Sprint 4: Final stories, wow factors and documentation
 
 **Dates:** Nov 27 – Nov 30, 2026
 
-**Sprint goal:** Finish the last Part 4 stories, add the wow factor, generate KDoc for the whole codebase, and test the full journey before the final submission.
+**Sprint goal:** Finish the remaining Part 4 user stories, integrate CampMatch and Rolling Lottery, resolve bugs identified during full-app testing, improve the application UI, generate KDoc and UML documentation, and prepare the final submission.
+
+### Final user stories and administrative features
 
 | Task | Owner | User stories | Est. time | Time spent | Status | Done on |
 |---|---|---|---|---|---|---|
 | Admin browses uploaded images and removes them; the owner is notified (PR #127) | Zainab | 03.06.01, 03.03.01 | 3 h | 3.5 h | Done | Nov 28 |
 | Admin notification logs with search, filter chips and a detail view; merged with the images work (PR #129) | Zainab | 03.08.01 | 3 h | 4.5 h | Done | Nov 29 |
-| Show other people's reviews on a campsite and let campers post theirs | Zainab | 01.13.02 | 2 h | | In progress | |
-| Sprint Planning page (Sprints 3 and 4) and backlog status updates | Zainab | — | 1 h | 1 h | Done | Nov 29 |
+| Display other campers' reviews, allow posting and editing reviews, store ratings in Firestore and synchronize campsite rating averages (PR #141) | Zainab | 01.13.02 | 2 h | 3 h* | Done | Nov 30 |
+| Extend administrative policy moderation with flagging of campsites, profiles and images, persistent Firestore reports and notification viewing improvements (PR #144) | Zainab | 03.07.01, 03.08.01 | 3 h | 4 h* | Done | Nov 30 |
 | Reservations and notifications: file headers, tests and fixes (PR #128) | Kasey | 01.05.01, 01.05.02, 01.06.01, 01.06.02, 01.07.01, 01.07.02 | 2 h | 2 h | Done | Nov 28 |
-| Wow factor: rolling lottery that re-draws when a winner declines or their booking time runs out, and CampMatch campsite recommendations with match scores (branch `feat/wow-factor`) | Chitkarsh | Wow factor | 8 h | | In review | |
-| Generated KDoc with Dokka and a GitHub Actions workflow that publishes it to `doc/dokka` (branch `chitkarsh`) | Chitkarsh | — | 2 h | | In review | |
-| Firestore security rules: admins read all notifications, users read their own, users can't change their own roles | Aarav | — | 1 h | | Not started | |
-| End-to-end test of the full journey: register campsite → open lottery → join → draw → win → book → cancel / reject | Whole team | — | 2 h | | Not started | |
-| CRC cards and file headers updated for every new class | Whole team | — | 1 h per member | | In progress | |
-| Code review: every pull request reviewed and merged by another member | Whole team | — | 1 h per member | | Ongoing | |
+| Firestore security rules for notification access and user role protection (PR #133) | Aarav | 03.08.01 (support) | 1 h | 2 h* | Done | Nov 30 |
+| Improve the sign-up requirement, signed-in screen and returning-device experience; fix the ComposeNotification test (PR #133) | Aarav | 01.09.01, 02.10.01 | 3 h | 3 h* | Done | Nov 30 |
 
-### Sprint 4 review (in progress)
+### Wow factors and application integration
 
-- **Merged so far:** 34 of the 35 Part 4 stories (65 of 66 in total, counting Part 3).
-- **Still in progress:** showing other people's reviews (01.13.02), the wow factor (rolling lottery and CampMatch), and the Dokka KDoc workflow.
-- **Before submission:** Firestore security rules, the end-to-end test of the full journey, and final CRC card updates.
+| Task | Owner | User stories | Est. time | Time spent | Status | Done on |
+|---|---|---|---|---|---|---|
+| Wow factor: Rolling Lottery that redraws when a winner declines or their booking time runs out, and CampMatch campsite recommendations with match scores (PR #130) | Chitkarsh | Wow factor | 8 h | 4 h* | Done | Nov 30 |
+| CampMatch preference persistence, weighted compatibility scoring, standardized preference tags, recommendation explanations and preference configuration screens (PR #130, included in wow factor implementation) | Chitkarsh | CampMatch | 4 h | Included above | Done | Nov 30 |
+| Integrate CampMatch score badges, personalized sorting and recommendations into campsite discovery and multi-campsite lottery winner selection (PR #130, included in wow factor implementation) | Chitkarsh | CampMatch | 3 h | Included above | Done | Nov 30 |
+| Implement rolling lottery cutoff configuration, 24-hour invitation windows, automatic replacement draws, standby participation and withdrawal (PR #130, included in wow factor implementation) | Chitkarsh | Rolling Lottery | 4 h | Included above | Done | Nov 30 |
+| Integrate rolling invitation expiration into notification cards, waitlist status transitions and reservation confirmation (PR #130, included in wow factor implementation) | Chitkarsh | Rolling Lottery | 3 h | Included above | Done | Nov 30 |
+| Assist with CampMatch and Rolling Lottery integration, resolve merge conflicts and fix campsite, discovery and waitlist compatibility issues | Ibrahim | Wow factor support | 3 h | 3 h* | Done | Nov 30 |
+
+### Final application redesign
+
+| Task | Owner | User stories | Est. time | Time spent | Status | Done on |
+|---|---|---|---|---|---|---|
+| Redesign device registration with one-tap sign-up, generated profile names, optional email and direct entry for returning devices (PR #146) | Skanda | 01.09.01, 01.07.03 | 3 h | 3 h* | Done | Nov 30 |
+| Redesign the camper home screen with Explore, My lotteries and Bookings tabs; display joined lotteries, participation status and unclaimed wins (PR #146) | Skanda | 01.01.01, 01.02.01, 01.05.01 | 4 h | 4 h* | Done | Nov 30 |
+| Improve visual distinction between camper, owner and administrator modes using role-specific colours, mode indicators, labelled navigation and role-switching prompts (PR #146) | Skanda | 03.11.01 | 3 h | 4 h* | Done | Nov 30 |
+| Prevent owners and collaborating owners from joining their own lotteries; require camper mode for booking actions (PR #146) | Skanda | 01.02.01, 02.04.08 | 2 h | 3 h* | Done | Nov 30 |
+| Save entrant booking contact details for campsite owners and introduce reservation contact access rules (PR #146) | Skanda | 01.04.01, 01.04.02, 02.07.01 | 3 h | 3 h* | Done | Nov 30 |
+| Introduce application branding: launcher icon, branded splash screen, logo, loading animations and reusable loading components (PR #146) | Skanda | App-wide UI | 4 h | 4 h* | Done | Nov 30 |
+| Introduce generated mascot profile images, contextual mascot advice, improved empty and error states, optional tips and reduced-animation settings (PR #146) | Skanda | App-wide UI | 3 h | 4 h* | Done | Nov 30 |
+| Display lottery registration status directly on campsite cards, separate campsites with closed registration, and provide fallback illustrations for missing campsite photos (PR #146) | Skanda | 01.01.04, 01.01.05 | 2 h | 3 h* | Done | Nov 30 |
+| Rebase the redesigned application onto the latest `main`, verify the debug build, run 984 unit tests and compile UI tests (PR #146) | Skanda | Testing and integration | 3 h | 3 h* | Done | Nov 30 |
+
+### Final bug fixes and integration testing
+
+| Task | Owner | User stories | Est. time | Time spent | Status | Done on |
+|---|---|---|---|---|---|---|
+| Exclude past days from campsite availability calendars and booking date selection (PR #132) | Ibrahim | 02.06.01, 01.04.01 | 2 h | 2 h* | Done | Nov 30 |
+| Fix administrative removal of campsites and owners participating in locked or shared lotteries using `LotteryRepository.removeCampsite` (PR #137) | Ibrahim | 03.01.01, 03.02.01, 03.07.01 | 3 h | 4 h* | Done | Nov 30 |
+| Fix Firestore security rules to permit administrators to remove profile image references without granting unrestricted profile editing access; add rules tests (PR #137) | Ibrahim | 03.03.01 | 2 h | 3 h* | Done | Nov 30 |
+| Correct reservation classification into Active and Past tabs, display appropriate reservation status badges and restrict cancellation to active reservations (PR #137) | Ibrahim | 01.05.01, 01.05.02, 01.06.01 | 3 h | 3 h* | Done | Nov 30 |
+| Prevent duplicate reservation confirmation and cancellation notifications using stable notification keys (PR #137) | Ibrahim | 01.06.02, 01.07.01, 01.07.02 | 2 h | 3 h* | Done | Nov 30 |
+| Fix lottery registration validation so entrants cannot join outside the registration window; restrict entrant roster access to authorized lottery owners (PR #137) | Ibrahim | 01.02.01, 02.09.01 | 3 h | 3 h* | Done | Nov 30 |
+| Improve campsite date filtering with a monthly calendar and require availability across the entire selected date range (PR #137) | Ibrahim | 01.01.02, 01.01.03 | 2 h | 3 h* | Done | Nov 30 |
+| Add direct access to View entrants, Notify entrants and Sent notifications from the owner's lottery details screen (PR #137) | Ibrahim | 02.09.01, 02.10.01, 02.10.02 | 3 h | 3 h* | Done | Nov 30 |
+| Deploy the automatic lottery draw Cloud Function to Firebase and upgrade the `firebase-functions` dependency (PR #137) | Ibrahim | 02.05.01 (deployment support) | 2 h | 3 h* | Done | Nov 30 |
+| Prevent owners without eligible campsites from issuing collaboration invitations and clarify campsite requirements in the lottery wizard (PR #143) | Ibrahim | 02.04.08 | 2 h | 2 h* | Done | Nov 30 |
+| Fix single-campsite and multi-campsite lottery notification routing, duplicate cards and missing lottery/campsite references (PR #138) | Chitkarsh | 01.03.01, 01.04.01, 01.04.02 | 3 h | 4 h* | Done | Nov 30 |
+| Expire lottery invitations after booking confirmation or decline, prevent repeat claims, and guard reservation screens against invalid invitations (PR #138) | Chitkarsh | 01.04.01, 01.04.02, 01.04.03 | 3 h | 3 h* | Done | Nov 30 |
+| Fix navigation state, reservation image loading, pricing retrieval, duplicate reservation entries and reservation date timezone formatting (PR #138) | Chitkarsh | Booking and app shell | 4 h | 4 h* | Done | Nov 30 |
+| Improve discovery search to match campsite names, locations and tags; remove irrelevant search results (PR #138) | Chitkarsh | 01.01.01, 01.01.03 | 2 h | 3 h* | Done | Nov 30 |
+| Implement `FirebaseTestSeeder` and debug testing controls for real Firestore lottery wins, losses, multi-campsite bookings, test data cleanup and repeated end-to-end scenarios (PR #138) | Chitkarsh | Testing infrastructure | 4 h | 4 h* | Done | Nov 30 |
+| Add and update unit and UI tests covering notifications, reservations, navigation, waitlist, campsite selection and discovery (PR #138) | Chitkarsh | Testing | 3 h | 4 h* | Done | Nov 30 |
+| Perform full-app testing, identify integration bugs, and add regression tests for administrative removal, reservation classification, search and lottery registration (PR #137) | Ibrahim | Testing | 4 h | 4 h* | Done | Nov 30 |
+| Final end-to-end testing of registration, lottery creation, joining, drawing, claiming, booking, cancellation and rejection | Whole team | — | 2 h | 3 h* per member | Testing performed; final all-flow sign-off to confirm | Nov 30 |
+
+### Documentation and final submission preparation
+
+| Task | Owner | User stories | Est. time | Time spent | Status | Done on |
+|---|---|---|---|---|---|---|
+| Sprint Planning page (Sprints 3 and 4) and backlog status updates | Zainab | — | 1 h | 1 h | Done | Nov 29 |
+| Configure Dokka documentation generation and GitHub Actions automation for `doc/dokka` (PR #131) | Chitkarsh | Documentation | 2 h | 3 h* | Done | Nov 30 |
+| Update Dokka workflow permissions and automatically create documentation pull requests after changes on `main` (PR #140) | Chitkarsh | Documentation | 2 h | 2 h* | Done | Nov 30 |
+| Automatically generated updated Dokka documentation (PR #139) | GitHub Actions / Chitkarsh | Documentation | — | Automated | Generated; awaiting merge | Nov 30 |
+| Redraw the Part 4 UML class diagrams from the implemented code, including notification and messaging architecture (PR #142) | Ibrahim | Documentation | 4 h | 4 h* | Done | Nov 30 |
+| Final documentation improvements for assigned application features (PR #145) | Neaz | Documentation | 2 h | 2 h* | Done | Nov 30 |
+| Update Product Backlog issue assignments, story completion statuses and Work Distribution documentation | Chitkarsh | Documentation | 3 h | 3 h* | Done | Nov 30 |
+| Update CRC cards to reflect the Part 4 implementation, shared lotteries, automatic draws, notifications, messaging, moderation and both wow factors | Whole team | Documentation | 1 h per member | 2 h* per member | Final update to verify | — |
+| Reconcile the wiki storyboards and CRC cards with the final application redesign introduced by PR #146 | Whole team | Documentation | 3 h per member | — | Final consistency check | — |
+| Review, integrate and merge final feature branches and bug fixes into `main` | Whole team | — | 1 h per member | 2 h* per member | Done for feature integration | Nov 30 |
+
+### Sprint 4 review
+
+- **User story completion:** The remaining campsite review story (US 01.13.02) was completed and merged through PR #141, bringing the project to 35 of 35 Part 4 stories and 66 of 66 total stories according to the existing sprint accounting.
+- **Wow factors completed:** CampMatch and Rolling Lottery were integrated into `main` through PR #130.
+- **CampMatch:** Personalized camper preferences, weighted campsite compatibility scores, standardized tags, recommendation explanations, discovery integration and multi-campsite winner selection.
+- **Rolling Lottery:** Configurable cutoffs, time-limited invitations, replacement draws following declines or expiration, standby participation and withdrawal.
+- **Final administrative features:** Image moderation, notification logs, campsite reviews, persistent ratings, policy reports and administrative flagging.
+- **Identity and security:** Firebase anonymous authentication, persistent user profiles, notification preferences, owner notification history and updated Firestore access rules.
+- **Automatic lottery draws:** Scheduled Firebase Cloud Function implemented by Skanda and deployed with integration support from Ibrahim.
+- **Application redesign:** Skanda's final redesign introduced one-tap registration, camper lottery and booking tabs, clearer role indicators, branded loading and splash screens, mascots, improved registration visibility, and updated booking contact information.
+- **Bug fixes:** Ibrahim and Chitkarsh addressed issues across reservation management, availability calendars, search, lottery registration, notification duplication, navigation, administrative removal and booking invitation expiration.
+- **Testing:** Unit tests, regression tests, Firestore test data seeding and UI test compilation were performed. The final UI redesign reported 984 passing unit tests and a successful debug build.
+- **Documentation:** Updated UML diagrams, automated Dokka generation, updated project backlog, sprint planning and work distribution.
+- **Integration:** Final human-authored feature pull requests through PR #146 were merged into `main`.
+- **Remaining verification:** Confirm deployment and testing of the new reservation contact security rules, complete final wiki consistency checks, confirm full end-to-end sign-off and merge the latest automatically generated Dokka documentation.
+
+---
+
+## Final Part 4 Sprint Summary
+
+| Team member | Main Part 4 responsibilities | Final sprint contributions | Implementation status |
+|---|---|---|---|
+| Zainab | Admin moderation, ratings, reviews, reports and notification logs | Image moderation, persistent ratings and reviews, administrative flagging, policy reports, sprint planning and code review | Done |
+| Chitkarsh | Waitlist, lottery winner booking, reservation infrastructure and wow factors | CampMatch, Rolling Lottery, notification and search fixes, booking invitation expiration, Firebase test seeding, regression testing, Dokka automation and wiki updates | Done |
+| Skanda | Lottery creation, automatic draws and shared lotteries | Final application redesign, one-tap registration, camper lottery tabs, role indicators, application branding, mascots, reservation contacts and final build verification | Done |
+| Ibrahim | Campsite management, image uploads, booked dates and owner reservation management | Full-app testing, integration fixes, Firestore rule fixes, automatic draw deployment, availability validation, reservation fixes, lottery collaboration fixes and UML diagrams | Done |
+| Aarav | Device identity, profile management and notifications | Firebase authentication, sign-up improvements, notification preferences, notification security rules, owner notification composition and sent notification history | Done |
+| Neaz | Campsite discovery, filtering, QR codes and messaging | Promotional QR generation, QR scanning, entrant-owner messaging, administrator message logs and final documentation updates | Done |
+| Kasey | Camper reservation management and notifications | Reservation lists, cancellation, booking confirmations, CSV export, notification display, tests, file headers and final fixes | Done |
+
+---
+
+## Final project outcome
+
+- **Total user stories:** 66
+- **Part 3 user stories:** 32
+- **Part 4 user stories:** 35, including the stories carried forward from Part 3
+- **User story implementation:** All 66 recorded as completed under the project backlog accounting
+- **Wow factors:** CampMatch and Rolling Lottery
+- **Backend:** Firebase Authentication, Cloud Firestore, Firebase Storage and scheduled Firebase Cloud Functions
+- **Architecture:** Kotlin, Jetpack Compose, MVVM, repository interfaces and fake implementations for testing
+- **Documentation:** CRC cards, UML class diagrams, sprint plans, meeting logs, work distribution, product backlog and automated Dokka documentation
+- **Final integration branch:** `main`
+- **Final feature integration date:** November 30, 2026
+
+All seven team members contributed to the implementation and final integration of Quadle Trails. The final sprint focused on completing the remaining user stories, improving application usability, integrating both wow factors, fixing cross-feature bugs and preparing the project for submission.
+
+See the [Work Distribution](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Work-distribution) page for individual contributions, the [Product Backlog & Project Board](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Product-Backlog-&-Project-Board) for user story completion, and the [Pull Requests](https://github.com/cmput301f26-quadle/quadle-trails/pulls) page for implementation history.
