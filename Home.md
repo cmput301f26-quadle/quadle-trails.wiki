@@ -79,7 +79,7 @@ Welcome to the central documentation hub for **Trails**, our Campsite Reservatio
 ### Project Part 4
 
 **Planning and progress**
-* **[Part 4 Plan](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Part-4-Plan):** Complete Part 4 release plan, remaining stories, Part 3 gap closures, sprint breakdown, and risks.
+* **[Part 4 Plan](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Project-Part-4-Plan):** Complete Part 4 release plan, remaining stories, Part 3 gap closures, sprint breakdown, and risks.
 * **[Product Backlog & Estimations](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Product-Backlog-&-Project-Board):** All 66 user stories (including the 6 stories added in Part 4), story points, and risk assessments.
 * **[GitHub Project Board](https://github.com/orgs/cmput301f26-quadle/projects/2):** Live status of every user story (`To do`, `In progress`, `Done`).
 * **[Work Distribution (Part 4)](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Work-distribution#part-4--team-contributions)**, **[Wow Factor Contributions](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Work-distribution#wow-factor--team-contributions)**, and **[Bug Fixes & Testing](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Work-distribution#bug-fixes--testing--team-contributions):** Final Part 4 ownership, CampMatch & Rolling Lottery credit, and app-wide testing/fixes.
