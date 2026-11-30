@@ -9,7 +9,7 @@ This page is our plan for the final release (Project Part 4). It covers:
 
 Everything here is based on the [Product Backlog](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Product-Backlog-&-Project-Board) and on the code on `main` as of Nov 20, 2026 (updated to reflect final Part 4 & Wow Factor completion).
 
-**Welcome to our new team member, Kasey!** Her part of the plan is under [Tina: getting started](#tina-getting-started).
+**Welcome to our new team member, Kasey!** Her part of the plan is under [Kasey: getting started](#4-my-reservations-kasey-13-points--done).
 
 ---
 
