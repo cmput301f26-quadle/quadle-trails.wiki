@@ -520,13 +520,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">AdminRemoval</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Work out what removing a campsite would delete (<code>campsiteImpact</code>): the lotteries that only cover this campsite and their waitlist entries</li><li>Remove a campsite (<code>removeCampsite</code>, US 03.01.01): delete every lottery that only covers it together with its waitlist entries, take it out of lotteries shared with other campsites, then delete the campsite</li><li>Work out what removing a profile would delete (<code>profileImpact</code>): the user's campsites and lottery entries</li><li>Remove a profile (<code>removeProfile</code>, US 03.02.01): remove the user's campsites, delete their waitlist entries in every lottery, then delete the user</li><li>Refuse to remove a missing campsite or user, and stop an admin from removing their own profile</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>User</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Work out what removing a campsite would delete (<code>campsiteImpact</code>): the lotteries that only cover this campsite, their waitlist entries, and the campsite's ratings</li><li>Remove a campsite (<code>removeCampsite</code>, US 03.01.01): delete every lottery that only covers it together with its waitlist entries, take it out of joint lotteries shared with other campsites (without the owner's locked-settings check), delete its ratings, then delete the campsite</li><li>Work out what removing a profile would delete (<code>profileImpact</code>): the user's campsites and lottery entries</li><li>Remove a profile (<code>removeProfile</code>, US 03.02.01): remove the user's campsites, delete their waitlist entries in every lottery, then delete the user</li><li>Remove an owner who violates app policy (<code>removeOwner</code>, US 03.07.01): remove their profile, then mark their open reports as owner removed; or dismiss the reports (<code>dismissReports</code>) when no violation is found</li><li>Remove a rating that violates app policy (<code>removeRating</code>, US 03.09.01) and recalculate the campsite's average and count</li><li>Remove only the written review of a rating (<code>removeReview</code>, US 03.10.01): keep the score, clear the text and mark it <code>reviewRemoved</code></li><li>Remove an image that violates app policy (<code>removeImage</code>, US 03.03.01): clear it from every campsite and profile using it, delete the file from Storage, and send each affected owner or user one <code>IMAGE_REMOVED</code> notification unless they opted out</li><li>Refuse to remove a missing campsite, user, rating or image, and stop an admin from removing their own profile</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>RatingRepository</li><li>ReportRepository</li><li>ImageRepository</li><li>NotificationRepository</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>User</li><li>Rating</li><li>Report</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">AdminHomeViewModel / AdminHomeUiState</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe the current admin, all campsites and all users</li><li>Build the greeting for the time of day ("Good morning / afternoon / evening, &lt;first name&gt;") with <code>greeting(hour)</code></li><li>Provide live counts for the Campsites and Profiles tiles (<code>buildAdminHomeState</code>)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>CampsiteRepository</li><li>CurrentUser</li><li>AdminHomeScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Observe the current admin, all campsites, users, reports, notifications and stored images</li><li>Build the greeting for the time of day ("Good morning / afternoon / evening, &lt;first name&gt;") with <code>greeting(hour)</code></li><li>Provide live counts for the Campsites, Profiles and Images tiles (<code>buildAdminHomeState</code>)</li><li>Provide the Needs review card: the number of open reports and how old the oldest one is (US 03.07.01)</li><li>Provide the Notification logs card with the number of notifications sent this week (US 03.08.01)</li><li>Show the mode pill so the admin can switch to camper or owner mode (US 03.11.01)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>CampsiteRepository</li><li>ReportRepository</li><li>NotificationRepository</li><li>ImageRepository</li><li>CurrentUser</li><li>ModePill</li><li>AdminHomeScreen</li></ul></td></tr>
 </table>
 
 <table>
@@ -536,9 +536,9 @@ The user stories and the app screens use slightly different words for the same t
 </table>
 
 <table>
-<tr><th colspan="2">AdminCampsiteViewModel / AdminCampsiteUiState</th></tr>
+<tr><th colspan="2">AdminCampsiteViewModel / AdminCampsiteUiState / AdminRatingsUiState</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load one campsite by id and report Loading, NotFound or Loaded</li><li>Provide the owner's name, rating label and the lottery and entry counts that removal would delete</li><li>Build the "Remove campsite?" message with correct plurals (<code>removeCampsiteMessage</code>)</li><li>Track the removal state (confirming, removing, error) and run the removal through <code>AdminRemoval</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>AdminRemoval</li><li>AdminCampsiteScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Load one campsite by id and report Loading, NotFound or Loaded</li><li>Provide the owner's name, rating label and the lottery, entry and rating counts that removal would delete</li><li>Build the "Remove campsite?" message with correct plurals (<code>removeCampsiteMessage</code>)</li><li>List the campsite's ratings and reviews with each reviewer's name (<code>buildAdminRatingItems</code>, US 03.09.01, US 03.10.01)</li><li>Build the "Remove rating?" and "Remove review?" messages (<code>removeRatingMessage</code>, <code>removeReviewMessage</code>)</li><li>Track the removal state (confirming, removing, error) for the campsite, a rating or a review, and run each removal through <code>AdminRemoval</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>RatingRepository</li><li>AdminRemoval</li><li>AdminCampsiteScreen</li></ul></td></tr>
 </table>
 
 <table>
@@ -556,7 +556,79 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Admin screens (Admin home, Campsites, Campsite, Profiles, Profile) and AdminRemoveDialog</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Show the admin home with the greeting and the Campsites and Profiles tiles</li><li>Show the searchable campsite and profile lists; tapping an item opens its admin page by id</li><li>Show one campsite or profile with a muted red Remove button</li><li>Ask for confirmation in a shared "Remove …?" dialog (Cancel / Remove), disable both buttons while removing, and go back to the list once removed</li><li>Use the shared top bar and keep every screen's content stateless so it can be tested with intent tests</li></ul></td><td valign="top"><ul><li>AdminHomeViewModel</li><li>AdminCampsitesViewModel</li><li>AdminCampsiteViewModel</li><li>AdminProfilesViewModel</li><li>AdminProfileViewModel</li><li>TrailsTopBar</li><li>AdminRoutes</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Show the admin home with the greeting, the mode pill, the Campsites, Profiles and Images tiles, the Needs review card and the Notification logs card</li><li>Show the searchable campsite and profile lists; tapping an item opens its admin page by id</li><li>Show one campsite (with its Ratings &amp; reviews section and Remove rating / Remove review buttons) or one profile, with a muted red Remove button</li><li>Ask for confirmation in a shared "Remove …?" dialog (Cancel / Remove), disable both buttons while removing, and go back to the list once removed</li><li>Use the shared top bar and keep every screen's content stateless so it can be tested with intent tests</li></ul></td><td valign="top"><ul><li>AdminHomeViewModel</li><li>AdminCampsitesViewModel</li><li>AdminCampsiteViewModel</li><li>AdminProfilesViewModel</li><li>AdminProfileViewModel</li><li>TrailsTopBar</li><li>AdminRoutes</li></ul></td></tr>
+</table>
+
+---
+
+## Policy Review Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">Report / ReportStatus (enum: <code>OPEN</code>, <code>DISMISSED</code>, <code>OWNER_REMOVED</code>)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Know the reported owner and campsite, the reason, the app rule broken, how many campers made the same report, and when it was filed</li><li>Know where it stands in the admin's review: open, dismissed, or resolved by removing the owner</li><li>Check its required fields before it's saved (<code>validate</code>)</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>ReportRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ReportRepository (Interface) / FirestoreReportRepository / FakeReportRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe every report, or only the reports against one owner, in real time</li><li>Save a report</li><li>Change the status of all of one owner's reports at once (<code>setStatusForOwner</code>), e.g. open → dismissed</li><li>Firestore version: store reports in the <code>reports</code> collection; Fake version: keep sample reports in memory for development and tests</li></ul></td><td valign="top"><ul><li>Report</li><li>ReportStatus</li><li>AppContainer</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ReportsViewModel / ReportsUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe every report, user and campsite (US 03.07.01)</li><li>Group the open reports by owner (<code>buildReportedOwners</code>), with the report count, most common rule broken and the subtitle for each owner</li><li>Report Loading or Loaded</li></ul></td><td valign="top"><ul><li>ReportRepository</li><li>UserRepository</li><li>CampsiteRepository</li><li>ReportsScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">PolicyReviewViewModel / PolicyReviewUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load one reported owner by id with their campsites, entries and open reports, and report Loading, NotFound or Loaded</li><li>Provide the owner line, each report's subtitle, and the impact of removing them (<code>removeOwnerImpactLine</code>)</li><li>Remove the owner (<code>onConfirmRemove</code>) or dismiss their reports (<code>onDismissReports</code>) through <code>AdminRemoval</code>, and track the action state (confirming, working, error)</li><li>Send a one-time event when done so the screen goes back to the list</li></ul></td><td valign="top"><ul><li>ReportRepository</li><li>UserRepository</li><li>CampsiteRepository</li><li>WaitlistRepository</li><li>AdminRemoval</li><li>CurrentUser</li><li>PolicyReviewScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ReportsScreen / PolicyReviewScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show the list of reported owners, opened from the Needs review card or the Reports row on the admin profile page</li><li>Show one owner's Policy review page with their reports, and the Remove owner and Dismiss reports buttons</li><li>Confirm removal in the shared <code>AdminRemoveDialog</code></li></ul></td><td valign="top"><ul><li>ReportsViewModel</li><li>PolicyReviewViewModel</li><li>AdminRemoveDialog</li><li>AdminRoutes</li><li>TrailsTopBar</li></ul></td></tr>
+</table>
+
+---
+
+## Image Moderation Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">AdminImagesViewModel / AdminImagesUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe every uploaded image in Firebase Storage, plus every campsite and user (US 03.06.01)</li><li>Work out each image's kind (campsite or profile) and who it belongs to (<code>buildAdminImages</code>)</li><li>Filter the grid by chip: All, Campsites, Profiles (<code>filterImages</code>), and give the count line</li><li>Reload the list after an image is removed</li></ul></td><td valign="top"><ul><li>ImageRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>StoredImage</li><li>AdminImagesScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AdminImageViewModel / AdminImageUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load one image by its URL and report Loading, NotFound or Loaded</li><li>Show who uses it (<code>imageOwnerLine</code>) and build the "Remove image?" message (<code>removeImageMessage</code>)</li><li>Track the removal state and remove it through <code>AdminRemoval.removeImage</code> (US 03.03.01)</li><li>Send a one-time event when removed, so the grid refreshes</li></ul></td><td valign="top"><ul><li>ImageRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>AdminRemoval</li><li>AdminImageScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">AdminImagesScreen / AdminImageScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show every image in a grid with filter chips, opened from the Images tile on Admin home</li><li>Open one image full size with its owner and a Remove button; confirm in the shared dialog</li><li>Pass the image URL encoded in the route (<code>adminImage(url)</code>)</li></ul></td><td valign="top"><ul><li>AdminImagesViewModel</li><li>AdminImageViewModel</li><li>AdminRemoveDialog</li><li>AdminRoutes</li></ul></td></tr>
+</table>
+
+---
+
+## Notification Logs Feature (UI)
+
+<table>
+<tr><th colspan="2">NotificationLogViewModel / NotificationLogUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Observe every notification sent in the app, with users, campsites and reservations (US 03.08.01)</li><li>Build the read-only log, newest first, with each item's recipient, type label and time (<code>buildNotificationLog</code>, <code>typeLabel</code>, <code>timeLabel</code>)</li><li>Filter by search text and by chip: All, Lottery, Booking, Owner messages, Moderation (<code>matchesFilter</code>)</li><li>Count notifications sent this week for the Admin home card (<code>sentThisWeek</code>)</li><li>Open and close one notification's detail view</li></ul></td><td valign="top"><ul><li>NotificationRepository</li><li>UserRepository</li><li>ReservationRepository</li><li>Notification</li><li>NotificationType</li><li>NotificationLogScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">NotificationLogScreen</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show the searchable log with filter chips and a count line, opened from the Notification logs card on Admin home</li><li>Show one notification's full details (recipient, type, full time, reservation dates) without letting the admin change it</li></ul></td><td valign="top"><ul><li>NotificationLogViewModel</li><li>AdminRoutes</li><li>TrailsTopBar</li></ul></td></tr>
 </table>
 
 ---
@@ -564,9 +636,9 @@ The user stories and the app screens use slightly different words for the same t
 ## Ratings Feature (UI & Data)
 
 <table>
-<tr><th colspan="2">RatingRepository (Interface) / FakeRatingRepository</th></tr>
+<tr><th colspan="2">RatingRepository (Interface) / FirestoreRatingRepository / FakeRatingRepository</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe all ratings for a campsite in real time</li><li>Get one user's rating for a campsite</li><li>Save a rating, replacing the same user's earlier rating for that campsite (one rating per user per campsite)</li><li>Fake version: keep ratings in memory, seeded with sample ratings, for development and tests</li></ul></td><td valign="top"><ul><li>Rating</li><li>Campsite</li><li>AppContainer</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Observe all ratings for a campsite in real time</li><li>Get one user's rating for a campsite</li><li>Save a rating, replacing the same user's earlier rating for that campsite (one rating per user per campsite)</li><li>Delete one user's rating, or every rating of a campsite (used when the campsite is removed)</li><li>Fake version: keep ratings in memory, seeded with sample ratings, for development and tests</li></ul></td><td valign="top"><ul><li>Rating</li><li>Campsite</li><li>AppContainer</li></ul></td></tr>
 </table>
 
 <table>
@@ -578,22 +650,20 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">RatingSubmitter</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Submit a user's rating (US 01.13.01): reject an invalid score, a missing campsite or the campsite's owner</li><li>Trim the review and cut it to the maximum length</li><li>Save the rating, then recalculate the campsite's average and count from all its ratings</li><li>Save the campsite with only <code>ratingAverage</code> and <code>ratingCount</code> changed, so the details screen updates live</li></ul></td><td valign="top"><ul><li>RatingRepository</li><li>CampsiteRepository</li><li>RatingLogic</li><li>Rating</li><li>Campsite</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Submit a user's rating and review (US 01.13.01, US 01.13.02): reject an invalid score, a missing campsite or the campsite's owner</li><li>Trim the review and cut it to the maximum length</li><li>Save the rating, then recalculate the campsite's average and count from all its ratings</li><li>Save the campsite with only <code>ratingAverage</code> and <code>ratingCount</code> changed, so the details screen updates live</li></ul></td><td valign="top"><ul><li>RatingRepository</li><li>CampsiteRepository</li><li>RatingLogic</li><li>Rating</li><li>Campsite</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">RatingSectionViewModel / RatingSectionUiState</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe the campsite and the current user's existing rating</li><li>Know whether the user can rate, and hold the draft score and review</li><li>Open and close the rating sheet, and handle star taps and review typing</li><li>Submit through <code>RatingSubmitter</code> and report submitting, success ("Thanks for your rating") or an error</li></ul></td><td valign="top"><ul><li>RatingSubmitter</li><li>RatingRepository</li><li>CampsiteRepository</li><li>CurrentUser</li><li>RatingSection</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Observe the campsite, the current user's existing rating and every other user's review</li><li>Know whether the user can rate, and hold the draft score and review</li><li>Open and close the rating sheet, and handle star taps and review typing</li><li>Submit through <code>RatingSubmitter</code> and report submitting, success ("Thanks for your rating") or an error</li></ul></td><td valign="top"><ul><li>RatingSubmitter</li><li>RatingRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>CurrentUser</li><li>RatingSection</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">RatingSection (Component)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Appear inside the campsite details screen, called with only the campsite id</li><li>Show "Rate this campsite", or the user's own rating with "Edit rating", and hide itself for the campsite's owner</li><li>Open a bottom sheet with 5 tappable stars, the score summary, an optional review with a character counter, and Submit / Cancel</li></ul></td><td valign="top"><ul><li>RatingSectionViewModel</li><li>CampsiteDetailsScreen</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Appear inside the campsite details screen, called with only the campsite id</li><li>Show "Rate this campsite", or the user's own rating with "Edit rating", and hide the rate button for the campsite's owner</li><li>Open a bottom sheet with 5 tappable stars, the score summary, an optional review with a character counter, and Submit / Cancel</li><li>Show "Your review was removed…" when an admin removed the user's review (US 03.10.01)</li><li>List other campers' reviews with their name, stars and text, the user's own first with a "You" label, and "No reviews yet" when there are none (US 01.13.02)</li></ul></td><td valign="top"><ul><li>RatingSectionViewModel</li><li>CampsiteDetailsScreen</li></ul></td></tr>
 </table>
-
----
 
 ## App Policy Feature (UI)
 
