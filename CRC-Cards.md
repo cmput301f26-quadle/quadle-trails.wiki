@@ -1,59 +1,3 @@
-Ran check workspace for CRC docs
-Ran fetch current wiki CRC-Cards.md tail read-only
-Ran download full wiki CRC-Cards.md to scratch
-Ran check transcript for earlier CRC card text
-Ran check initial transcript for full CRC cards
-Ran list all CRC card headers in wiki_crc_orig.md
-Analyzed wiki_crc_orig.md:L75-165
-Analyzed wiki_crc_orig.md:L175-210
-Analyzed wiki_crc_orig.md:L240-325
-Analyzed wiki_crc_orig.md:L385-410
-Analyzed wiki_crc_orig.md:L485-510
-Analyzed AdminCampsiteScreen.kt:L1-40
-Analyzed wiki_crc_orig.md:L326-384
-Analyzed wiki_crc_orig.md:L410-484
-Analyzed wiki_crc_orig.md:L511-558
-Ran list files edited for wow factor · Exited with code 127
-Ran list files edited for wow factor
-Ran find matcher files and Wow Factor symbols
-Analyzed Lottery.kt:L1-91
-Analyzed WaitlistEntry.kt:L1-49
-Analyzed Notification.kt:L1-39
-Analyzed WaitlistRepository.kt:L1-100
-Analyzed BrowseUiState.kt:L1-80
-Analyzed CamperPreferences.kt:L1-34
-Analyzed WaitlistRepository.kt:L101-191
-Analyzed MatchResult.kt:L1-40
-Analyzed LotteryContext.kt:L1-35
-Analyzed CamperTagOption.kt:L1-86
-Analyzed CampsiteMatcher.kt:L1-90
-Analyzed PreferencesRepository.kt:L1-100
-Analyzed CampsiteMatcher.kt:L91-170
-Analyzed RollingLotteryEnrollmentToggle.kt:L1-100
-Analyzed RollingLotteryEnrollmentToggle.kt:L250-316
-Analyzed LotteryDraft.kt:L1-90
-Analyzed BrowseScreen.kt:L935-1025
-Analyzed TestingRoleViewModel.kt:L1-95
-Analyzed MatchScoreBadge.kt:L1-90
-Analyzed OwnerAmenitySuggestions.kt:L1-90
-Analyzed CampMatchViewModel.kt:L1-95
-Analyzed CampMatchBanner.kt:L1-95
-Analyzed CampMatchNavigation.kt:L1-50
-Analyzed LotteryFormViewModel.kt:L1-100
-Ran list all CRC card titles in wiki copy
-Analyzed FirestoreWaitlistRepository.kt:L230-330
-Analyzed LotteryResultNotifications.kt:L1-100
-Analyzed NotificationList.kt:L45-120
-Ran verify exact symbol names in Wow Factor files
-Created build_crc.py
-Ran generate updated CRC Cards markdown file
-Analyzed CRC-Cards-updated.md:L1-350
-Analyzed CRC-Cards-updated.md:L351-641
-Analyzed CRC-Cards-updated.md:L1-350
-
-Note: both the text you pasted and the live GitHub Wiki `CRC-Cards.md` end mid-table at `<li>Admin` inside `AdminCampsiteViewModel / AdminCampsiteUiState / AdminRatingsUiState`, so I closed that truncated item cleanly with `<li>AdminCampsiteScreen</li></ul></td></tr>\n</table>` (matching [`AdminCampsiteScreen.kt`](file:///Users/chitkarshrathi/dev/301/quadle-trails/Trails/app/src/main/java/com/example/trails/ui/admin/AdminCampsiteScreen.kt)), updated the existing cards touched by CampMatch & Rolling Lottery, and appended the dedicated `## Wow Factor Features (CampMatch & Rolling Lottery)` section at the bottom.
-
-````markdown
 # CRC Cards
 
 Initial object-oriented analysis of the most important anticipated classes for Quadle Trails. The cards match the screens and flows on the [UI Mockups & Storyboards](UI-Mockups-&-Storyboards) page.
@@ -695,4 +639,3 @@ The user stories and the app screens use slightly different words for the same t
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Support launching debug sessions as Priya Sharma (<code>TestUsers.ENTRANT_ID</code>) or Alex Rivera (<code>TestUsers.ENTRANT_2_ID</code>) via <code>selectSecondCamper()</code> and saved state restoration</li><li>Re-seed missing sample profiles from <code>TestUsers.all</code> on startup so Rolling Lottery decline-and-refill flows between two campers can be tested live against Firestore</li></ul></td><td valign="top"><ul><li>TestUsers</li><li>UserRepository</li><li>CurrentUser</li><li>FixedDeviceIdProvider</li><li>TestingRoleDialog</li><li>FirebaseTestSeeder</li></ul></td></tr>
 </table>
-````
