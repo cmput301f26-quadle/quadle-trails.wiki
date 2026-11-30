@@ -1,641 +1,952 @@
+
 # CRC Cards
 
-Initial object-oriented analysis of the most important anticipated classes for Quadle Trails. The cards match the screens and flows on the [UI Mockups & Storyboards](UI-Mockups-&-Storyboards) page.
+Final object-oriented analysis of the classes and components implemented in Quadle Trails, including Part 4 user stories and the CampMatch and Rolling Lottery wow factors. The cards correspond to the screens and flows documented on the [UI Mockups & Storyboards](UI-Mockups-&-Storyboards) page.
 
-> Design note: users hold a list of roles (the `Role` enum: `ENTRANT`, `OWNER`, `ADMIN`) instead of subclassing `User`, so one person can be an entrant, an owner, and an admin at the same time, and switch modes with the same profile. The EntrantRole, OwnerRole and AdminRole cards describe what each `Role` value permits; the domain classes below hold the data and behaviour. Each feature section lists its repositories, ViewModels and screens (MVVM).
+> Design note: Users hold a list of roles (`Role.ENTRANT`, `Role.OWNER`, `Role.ADMIN`) instead of subclassing `User`. One person can be an entrant, owner and administrator using the same profile. The application follows the MVVM architecture with domain models, repositories, ViewModels, UI states and composable screens. Backend services and feature-level components are also documented where applicable.
 
 ## Terminology
 
-The user stories and the app screens use slightly different words for the same things. They mean the same thing on every wiki page.
-
-| User story term | Term used in the app / storyboards | Meaning |
-| :--- | :--- | :--- |
-| **Entrant** | **Camper** | A person who searches campsites, enters lotteries and books stays |
-| **Campsite owner** | **Owner** (the **Hosting** screen) | A person or organization that lists campsites and runs lotteries |
-| **Admin** | **Admin** | A person who moderates the app |
-| **Waiting list / waitlist** | **Lottery pool** | The list of entrants who joined a lottery before the draw |
-| **Profile** | **Device profile** | The user account, identified by the device (no username or password) |
+| User story term | Term used in the app | Meaning |
+| --- | --- | --- |
+| Entrant | Camper | A person who searches campsites, enters lotteries and books stays |
+| Campsite owner | Owner / Hosting | A person or organization that lists campsites and manages lotteries |
+| Admin | Admin | A person who moderates the application |
+| Waiting list / waitlist | Lottery pool | The list of entrants participating in a lottery |
+| Profile | Device profile | A user account identified by the device without a username or password |
+| Rolling Lottery | Rolling Lottery | A lottery that can issue replacement invitations before a configured cutoff |
+| CampMatch | CampMatch | Personalized campsite recommendations based on camper preferences |
 
 ---
 
-
 ## Users and roles
 
-<table>
-<tr><th colspan="2">User</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the device ID that identifies the person, so no username or password is needed (the Firebase anonymous sign-in id, also the Firestore document id)</li><li>Recognise a returning device and load its existing profile</li><li>Know the name, email, and optional phone number, and let the user update them</li><li>Count as signed up only when name and email are filled in; until then the app shows Sign up and no campsites</li><li>Know the profile image URL, if one was uploaded</li><li>Know whether the person has opted out of notifications</li><li>Hold one or more roles, so one person can be an entrant, owner, and admin at once</li><li>Know which mode (camper, owner, or admin) is currently active; the user's data is the same in every mode</li><li>Know when the profile was created</li><li>Support profile deletion, which also removes the user's waitlist entries, reservations and profile photo</li><li>Can be removed by an admin, e.g. an owner who violates app policy</li></ul></td><td valign="top"><ul><li>Role</li><li>Image</li><li>Notification</li><li>WaitlistEntry</li><li>Reservation</li></ul></td></tr>
-</table>
+### User
 
-<table>
-<tr><th colspan="2">Role (enum: <code>ENTRANT</code>, <code>OWNER</code>, <code>ADMIN</code>)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Name the roles a user can hold; shown in the app as Camper, Owner and Admin</li><li>Define the set of operations a user is permitted to perform, described in the EntrantRole, OwnerRole and AdminRole cards below</li><li>Let a user who holds several roles switch between them with the same profile (US 03.11.01)</li><li>Let new roles be added without changing the User class</li></ul></td><td valign="top"><ul><li>User</li><li>CurrentUser</li><li>ProfileViewModel</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store the Firebase anonymous authentication ID and device identity.<br>- Maintain the user's name, email, optional phone number and profile image URL.<br>- Recognize returning devices and retrieve existing profiles.<br>- Determine whether profile registration is complete.<br>- Maintain notification opt-out preferences.<br>- Store assigned roles and the currently active mode.<br>- Record the profile creation timestamp.<br>- Support profile editing and deletion.<br>- Associate the user with lottery entries, reservations, ratings and messages. | - Role<br>- Image<br>- Notification<br>- WaitlistEntry<br>- Reservation<br>- Rating<br>- Message<br>- UserRepository |
 
-<table>
-<tr><th colspan="2">EntrantRole: <code>Role.ENTRANT</code> (shown as "Camper" in the app)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Identify the user as an entrant</li><li>Permit entrant operations: searching and filtering campsites, scanning QR codes, joining or leaving lotteries, reserving or declining a win, cancelling, and rating</li><li>Associate the entrant with their lottery entries, reservations, ratings, and received notifications</li><li>View the app policy and guidelines</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>Reservation</li><li>Rating</li><li>Notification</li></ul></td></tr>
-</table>
+### Role (Enum: ENTRANT, OWNER, ADMIN)
 
-<table>
-<tr><th colspan="2">OwnerRole: <code>Role.OWNER</code> (shown as "Owner" / "Hosting" in the app)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Identify the user as a campsite owner</li><li>Permit owner operations: registering and editing campsites, sharing QR codes, creating and editing lotteries, viewing waitlists, booked dates and reservations, rejecting reservations, and notifying or messaging entrants</li><li>Associate the owner with their campsites, lotteries, and sent notifications and messages</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Lottery</li><li>Reservation</li><li>Notification</li><li>Message</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define the roles available within the application.<br>- Identify the operations permitted for each role.<br>- Allow users with multiple roles to switch modes using the same profile (US 03.11.01).<br>- Avoid requiring separate user subclasses for each role. | - User<br>- CurrentUser<br>- ProfileViewModel |
 
-<table>
-<tr><th colspan="2">AdminRole: <code>Role.ADMIN</code></th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Identify the user as an administrator</li><li>Permit moderation operations: browsing and removing campsites, profiles, and images, and removing owners who violate app policy</li><li>Review policy reports and either remove the owner or dismiss the reports</li><li>Review the logs of all notifications and of all owner-to-entrant messages</li><li>Allow switching to owner or camper mode with the same profile</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>Image</li><li>Report</li><li>Notification</li><li>Message</li></ul></td></tr>
-</table>
+### EntrantRole: Role.ENTRANT
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Identify the user as a camper.<br>- Permit searching and filtering campsites and scanning promotional QR codes.<br>- Permit joining and leaving lottery pools.<br>- Allow winning entrants to claim or decline reservations.<br>- Allow campsite selection from multi-campsite lotteries.<br>- Permit rolling lottery participation and standby withdrawal.<br>- Allow viewing, cancelling and exporting reservations.<br>- Allow campsite ratings and written reviews.<br>- Permit reservation-related communication with owners.<br>- Allow access to CampMatch preferences and application guidelines. | - User<br>- Campsite<br>- Lottery<br>- WaitlistEntry<br>- Reservation<br>- Rating<br>- Notification<br>- Message<br>- CamperPreferences |
+
+### OwnerRole: Role.OWNER
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Identify the user as a campsite owner.<br>- Permit campsite registration and editing.<br>- Generate and share promotional QR codes.<br>- Create and manage single-campsite and multi-campsite lotteries.<br>- Invite other owners to participate in shared lotteries.<br>- Respond to lottery collaboration invitations.<br>- View enrolled entrants and automatic lottery draw results.<br>- Configure rolling lottery participation and cutoffs.<br>- View booked dates and active, past and cancelled reservations.<br>- Reject eligible reservations.<br>- Notify lottery entrants and view sent notification history.<br>- Communicate with entrants regarding reservations. | - User<br>- Campsite<br>- Lottery<br>- LotteryInvitation<br>- WaitlistEntry<br>- Reservation<br>- Notification<br>- Message |
+
+### AdminRole: Role.ADMIN
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Identify the user as an administrator.<br>- Browse and remove campsites, profiles and uploaded images.<br>- Review reports involving owners who violate application policy.<br>- Remove offending owners or dismiss reports.<br>- Moderate campsite ratings and written reviews independently.<br>- Inspect notification and reservation-related message logs.<br>- Switch to other assigned roles using the same profile. | - User<br>- Campsite<br>- Image<br>- Report<br>- Rating<br>- Notification<br>- Message<br>- AdminRemoval |
 
 ---
 
 ## Campsites and availability
 
-<table>
-<tr><th colspan="2">Campsite</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its name, location name, map coordinates (latitude/longitude), and owner ID</li><li>Know its description/amenities, tags (including standardized CampMatch tags and <code>RollingLotteryConstants.TAG</code> for Rolling Lottery enrollment), rules, and cancellation policy</li><li>Know its maximum occupancy and price per night</li><li>Know its optional promo image URL (uploaded through <code>ImageRepository</code>)</li><li>Know the date ranges it is open (<code>availability</code>)</li><li>Know its average rating and number of ratings</li><li>Know which lottery it is currently in (<code>activeLotteryId</code>), if any</li><li>Validate its own fields before saving (<code>validate()</code>): name, location, description, rules and cancellation policy required, occupancy &ge; 1, price &ge; 0, and a valid map pin</li><li>Match search and filter criteria (name or place, dates, number of guests)</li><li>Provide summary information (name, location, maximum occupancy, rating) for lists and previews, and full details for its details screen</li><li>Provide the ID its unique QR code links to</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>Availability</li><li>Lottery</li><li>QRCode</li><li>Image</li><li>Rating</li><li>Reservation</li><li>CampsiteRepository</li><li>ImageRepository</li><li>RollingLotteryConstants</li><li>CampsiteMatcher</li></ul></td></tr>
-</table>
+### Campsite
 
-<table>
-<tr><th colspan="2">Availability</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the date ranges the owner has marked the campsite as open (stored on the Campsite as a list of start/end ranges)</li><li>Convert between those ranges and the day-by-day selection on the register/edit calendar (<code>availabilityToDays</code>, <code>daysToAvailability</code>), using day keys (<code>dayKey</code>, <code>toDayKey</code>, <code>todayKey</code>)</li><li>Require at least one open date before a campsite can be saved</li><li>Work out which days are booked from the campsite&#x27;s ACTIVE reservations, start to end inclusive (<code>bookedDayKeys</code>), and which open days are still free (<code>openDayKeys</code>) (US 02.06.01)</li><li>Lock booked days so the owner can&#x27;t close them while editing</li><li>Treat days before today as no longer open, without changing the saved availability (<code>upcomingDays</code>)</li><li>Group days into consecutive runs for display, e.g. &quot;May 15&ndash;16&quot; (<code>consecutiveRuns</code>, <code>formatDayRuns</code>)</li><li>Supply the open, upcoming days a lottery winner can pick from</li></ul></td><td valign="top"><ul><li>Campsite</li><li>AvailabilityCalendar</li><li>CampsiteFormFields</li><li>Reservation</li><li>Lottery</li><li>BookedDatesViewModel</li><li>ReserveDatesViewModel</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store its ID, owner ID, name, location and geographical coordinates.<br>- Maintain descriptions, amenities, tags, rules and cancellation policies.<br>- Store maximum occupancy and nightly price.<br>- Store the optional promotional image URL.<br>- Maintain available date ranges.<br>- Store average rating and rating count.<br>- Maintain the associated active lottery ID.<br>- Validate required fields through `validate()`.<br>- Support campsite search and filtering.<br>- Provide standardized tags for CampMatch recommendations.<br>- Maintain Rolling Lottery enrollment through `RollingLotteryConstants.TAG`.<br>- Provide summary and detailed campsite information.<br>- Provide the campsite identifier used by its promotional QR code. | - OwnerRole<br>- Availability<br>- Lottery<br>- QRCode<br>- Image<br>- Rating<br>- Reservation<br>- CampsiteRepository<br>- ImageRepository<br>- RollingLotteryConstants<br>- CampsiteMatcher |
 
-<table>
-<tr><th colspan="2">QRCode</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Encode a unique link to one campsite&#x27;s details</li><li>Provide an image of the code the owner can share or save</li><li>Resolve a scanned code to that campsite, or report that the code is not a valid campsite code</li><li>Be removed by an admin, which also removes its lotteries, waitlist entries and reservations</li></ul></td><td valign="top"><ul><li>Campsite</li></ul></td></tr>
-</table>
+### Availability
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Represent the date ranges during which a campsite is open.<br>- Convert availability ranges into individual calendar days using `availabilityToDays` and `daysToAvailability`.<br>- Require at least one available date before saving a campsite.<br>- Calculate booked days from active reservations through `bookedDayKeys`.<br>- Calculate remaining open dates through `openDayKeys`.<br>- Prevent booked dates from being closed during campsite editing.<br>- Exclude past dates through `upcomingDays`.<br>- Group consecutive dates for display through `consecutiveRuns` and `formatDayRuns`.<br>- Provide eligible booking dates to lottery winners. | - Campsite<br>- AvailabilityCalendar<br>- CampsiteFormFields<br>- Reservation<br>- Lottery<br>- BookedDatesViewModel<br>- ReserveDatesViewModel |
+
+### QRCode
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Encode a unique link identifying a campsite.<br>- Provide a promotional QR code image that owners can save or share.<br>- Resolve scanned QR codes to their associated campsite.<br>- Identify invalid or unavailable campsite references. | - Campsite<br>- CampsiteQrCard<br>- CampsiteRepository<br>- QR Code Scanner |
 
 ---
 
 ## Lotteries
 
-<table>
-<tr><th colspan="2">Lottery</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its unique ID, owner ID, and user-facing name</li><li>Know which campsite(s) it covers</li><li>Know its registration window (open / close timestamps) and booking window</li><li>Know the number of winners to draw and the optional maximum waitlist capacity limit (<code>waitlistCapacity</code>)</li><li>Know its status: scheduled, registration open, or draw complete</li><li>Accept or refuse new waitlist entries based on the registration window, maximum capacity threshold, and whether the entrant already joined</li><li>Remove an entry when an entrant voluntarily leaves the waiting pool</li><li>Allow the owner to view the live list of enrolled entrants sorted by join date</li><li>Draw winners at random when registration closes; if entrants &le; winners, all entrants win</li><li>Know its rolling lottery cutoff days before booking start (<code>rollingCutoffDaysBeforeBooking</code>, default 2 days) and compute cutoff/expiry timestamps (<code>rollingCutoffMillis</code>, <code>isWithinRollingWindow</code>, <code>computeInviteExpiryMillis</code>)</li><li>Trigger win and loss notifications to entrants</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>WaitlistEntry</li><li>WaitlistRepository</li><li>Reservation</li><li>Notification</li><li>RollingLotteryEnrollmentToggle</li></ul></td></tr>
-</table>
+### Lottery
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store its unique ID, primary owner ID and name.<br>- Maintain participating campsite IDs.<br>- Maintain collaborating owner IDs through `participantOwnerIds`.<br>- Determine owner participation through `includesOwner()`.<br>- Maintain registration opening and closing timestamps and the booking window.<br>- Store winner capacity and optional waitlist capacity.<br>- Maintain the collaboration lock through `collaborationLocked`.<br>- Maintain automatic draw states: `PENDING`, `DRAWING` and `COMPLETED`.<br>- Store selected winner IDs, entrant count at draw time and draw completion timestamp.<br>- Provide registration and draw information to lottery management screens.<br>- Store `rollingCutoffDaysBeforeBooking`, defaulting to two days.<br>- Calculate rolling lottery cutoffs and invitation expiration using `rollingCutoffMillis`, `isWithinRollingWindow` and `computeInviteExpiryMillis`. | - User<br>- Campsite<br>- LotteryInvitation<br>- LotteryRepository<br>- WaitlistEntry<br>- WaitlistRepository<br>- Reservation<br>- Notification<br>- Lottery draw (Cloud Function)<br>- RollingLotteryConstants |
+
+### LotteryInvitation
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Represent an invitation to participate in a shared lottery (US 02.04.08).<br>- Store the associated lottery ID.<br>- Identify the inviting owner and invited owner.<br>- Maintain proposed campsite IDs and names.<br>- Maintain the proposed registration and booking periods.<br>- Track invitation status: `PENDING`, `ACCEPTED` or `DECLINED`. | - Lottery<br>- User<br>- Campsite<br>- LotteryCollaborationRepository<br>- LotterySharingViewModel |
+
+---
+
+## Lottery Feature (UI & Data)
+
+### LotteryRepository (Interface)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define real-time observation of all lotteries, an owner's lotteries and individual lotteries.<br>- Retrieve individual lottery records.<br>- Define operations for creating, updating and deleting lotteries.<br>- Support removal of individual campsites from multi-campsite lotteries.<br>- Abstract lottery persistence from ViewModels and screens. | - Lottery<br>- Campsite<br>- FirestoreLotteryRepository<br>- HostingViewModel<br>- LotteryDetailsViewModel |
+
+### FirestoreLotteryRepository
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement `LotteryRepository` using Firebase Firestore.<br>- Persist lottery configurations and draw results.<br>- Stream lottery changes using snapshot listeners.<br>- Include shared lotteries when retrieving an owner's lotteries.<br>- Prevent invalid modifications to locked lotteries.<br>- Preserve collaboration information and draw results during updates.<br>- Manage campsite associations when lotteries are modified or removed. | - LotteryRepository<br>- Lottery<br>- Campsite<br>- Collections<br>- Firebase Firestore |
+
+### LotteryCollaborationRepository (Interface)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe incoming collaboration invitations through `observeIncoming()`.<br>- Observe invitations associated with a lottery through `observeForLottery()`.<br>- Define invitation creation through `invite()`.<br>- Define invitation acceptance and rejection through `respond()`. | - LotteryInvitation<br>- Lottery<br>- FirestoreLotteryCollaborationRepository<br>- LotterySharingViewModel |
+
+### FirestoreLotteryCollaborationRepository
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Persist shared lottery invitations in Firestore.<br>- Validate proposed campsite participation.<br>- Prevent duplicate pending invitations.<br>- Lock lottery settings when collaboration invitations are issued.<br>- Ensure only the intended recipient can respond.<br>- Revalidate campsite eligibility when accepting invitations.<br>- Atomically associate accepted campsites and owners with shared lotteries.<br>- Persist acceptance or rejection results. | - LotteryCollaborationRepository<br>- LotteryInvitation<br>- Lottery<br>- Campsite<br>- User<br>- Firebase Firestore |
+
+### LotterySharingViewModel / LotterySharingState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe incoming and outgoing collaboration invitations.<br>- Retrieve lottery, campsite and owner information.<br>- Identify eligible campsites belonging to other owners.<br>- Resolve owner names for display.<br>- Handle campsite selection and invitation submission.<br>- Process invitation acceptance and rejection.<br>- Expose loading, busy and error states. | - LotteryCollaborationRepository<br>- LotteryRepository<br>- CampsiteRepository<br>- UserRepository<br>- CurrentUser<br>- LotterySharingScreen |
+
+### LotterySharingScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present shared lottery collaboration opportunities.<br>- Group eligible campsites by their owners.<br>- Allow campsite selection and invitation submission.<br>- Display incoming invitations and proposed lottery periods.<br>- Allow owners to accept or decline valid invitations.<br>- Display pending, accepted, declined and expired invitation information. | - LotterySharingViewModel<br>- LotterySharingState<br>- LotteryInvitation<br>- Campsite<br>- Lottery |
+
+### LotteryDetailsViewModel / LotteryDetailsUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe lottery information, participating campsites, entrants and collaboration invitations.<br>- Combine repository information into reactive UI state.<br>- Supply automatic draw results and winner information (US 02.04.06).<br>- Determine available actions for the current owner.<br>- Support permitted deletion of empty lotteries.<br>- Expose loading, deletion and error states. | - LotteryRepository<br>- CampsiteRepository<br>- WaitlistRepository<br>- LotteryCollaborationRepository<br>- CurrentUser<br>- LotteryDetailsScreen |
+
+### LotteryDetailsScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display lottery settings, participating campsites and relevant dates.<br>- Display registration and draw lifecycle information.<br>- Present automatically selected winners and draw statistics.<br>- Display pending collaboration invitations.<br>- Indicate locked lottery settings.<br>- Provide navigation to lottery editing, sharing and entrant management. | - LotteryDetailsViewModel<br>- LotteryDetailsUiState<br>- Lottery<br>- WaitlistEntry<br>- LotteryInvitation<br>- LotterySharingScreen<br>- LotteryRoutes |
+
+### Lottery Creation and Editing (LotteryDraft / LotteryFormViewModel / LotteryWizard / LotteryEditContent)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Maintain editable lottery configuration fields.<br>- Allow selection of one or multiple eligible campsites.<br>- Validate registration dates, booking dates, winner capacity and waitlist capacity.<br>- Validate rolling lottery cutoff configuration.<br>- Save new or modified lotteries.<br>- Prevent prohibited modifications to locked lotteries.<br>- Present validation errors and operation results. | - Lottery<br>- Campsite<br>- LotteryRepository<br>- CampsiteRepository<br>- CurrentUser<br>- RollingLotteryConstants |
+
+### Lottery draw (Firebase Cloud Function)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Automatically execute scheduled lottery draws after registration closes (US 02.05.01).<br>- Identify lotteries eligible for drawing through `drawClosedLotteries()`.<br>- Randomly select eligible entrants without duplicates through `selectWinners()`.<br>- Select every eligible entrant when entrant count does not exceed winner capacity.<br>- Persist selected winner IDs before updating entrant outcomes through `drawLottery()`.<br>- Update waitlist entries to `WON` or `LOST`.<br>- Process large waitlists in transactional chunks.<br>- Preserve existing selections when resuming interrupted draws.<br>- Record draw completion and the associated timestamp.<br>- Provide persisted results for winner displays and notifications. | - Firebase Cloud Functions<br>- Firebase Cloud Scheduler<br>- Firebase Firestore<br>- Lottery<br>- WaitlistEntry<br>- WaitlistStatus<br>- LotteryResultNotifier |
 
 ---
 
 ## Reservations
 
-<table>
-<tr><th colspan="2">Reservation</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its Firestore document ID, entrant user ID, campsite ID, and optional winning lottery ID (null if booked directly)</li><li>Know the stay dates (<code>startDate</code>, <code>endDate</code>), party size, total price, creation timestamp, and contact details</li><li>Know its lifecycle status via <code>ReservationStatus</code>: <code>ACTIVE</code> (confirmed), <code>CANCELLED</code>, or <code>REJECTED</code> (alongside completed past stays)</li><li>Record that the entrant accepted the campsite rules (<code>rulesAccepted</code>) and when (<code>rulesAcceptedAt</code>) before persisting</li><li>Validate required booking fields (<code>validate()</code>: non-blank user/campsite IDs, party size &ge; 1, non-negative total price, and rules acceptance)</li><li>Apply a cancellation requested by the entrant, following the campsite&#x27;s cancellation policy</li><li>Apply a rejection by the owner, which notifies the entrant</li><li>Provide reservation details for booking confirmations, cancellation confirmations, and CSV export</li><li>Allow a rating once the stay is completed</li></ul></td><td valign="top"><ul><li>EntrantRole</li><li>OwnerRole</li><li>Campsite</li><li>Availability</li><li>ReservationStatus</li><li>ReservationRepository</li><li>WaitlistEntry</li><li>Notification</li><li>Message</li><li>Rating</li></ul></td></tr>
-</table>
+### Reservation
 
-<table>
-<tr><th colspan="2">Rating</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the entrant, the campsite, and the reservation it is for</li><li>Know the score given (1 to 5 stars) and an optional written review</li><li>Contribute its score to the campsite&#x27;s average rating</li></ul></td><td valign="top"><ul><li>EntrantRole</li><li>Campsite</li><li>Reservation</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store its document ID, entrant ID, campsite ID and optional lottery ID.<br>- Store stay dates, party size, total price and contact details.<br>- Record its creation timestamp.<br>- Maintain lifecycle status through `ReservationStatus`.<br>- Record campsite rules acceptance and `rulesAcceptedAt`.<br>- Validate required fields through `validate()`.<br>- Provide reservation information for cancellation and owner rejection.<br>- Provide information for booking confirmations, cancellation notifications and CSV exports.<br>- Associate reservation-related conversations with their participants. | - EntrantRole<br>- OwnerRole<br>- Campsite<br>- Availability<br>- ReservationStatus<br>- ReservationRepository<br>- WaitlistEntry<br>- Notification<br>- Message |
+
+### Rating
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Associate a rating with its author and campsite.<br>- Store a numerical rating between one and five stars.<br>- Store an optional written review.<br>- Contribute to the campsite's average rating and rating count.<br>- Support editing ratings and reviews.<br>- Track whether a review was removed through `reviewRemoved`.<br>- Allow administrative removal of a written review without removing its numerical rating. | - User<br>- EntrantRole<br>- Campsite<br>- RatingRepository<br>- RatingLogic<br>- RatingSubmitter<br>- AdminRemoval |
 
 ---
 
 ## Communication and moderation
 
-<table>
-<tr><th colspan="2">Notification</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its recipients, subject, message, type, and timestamp, and related reservation if it has one (null if otherwise)</li><li>Types: lottery win, lottery loss, booking confirmation, cancellation (or rejection), owner update to a waitlist, and image removal</li><li>Know its related lottery (<code>lotteryId</code>), campsite (<code>campsiteId</code>), or reservation, expiration status (<code>expired</code>), optional acceptance/cutoff deadline (<code>expiresAt</code>), and attach a CSV for booking and cancellation confirmations</li><li>Provide information for the entrant&#x27;s notification list, the owner&#x27;s sent-notification history, and the admin&#x27;s notification logs</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>Reservation</li><li>OwnerRole</li><li>AdminRole</li><li>NotificationType</li><li>WaitlistEntry</li></ul></td></tr>
-</table>
+### Notification
 
-<table>
-<tr><th colspan="2">NotificationType (enum: <code>RESERVE_CONFIRM</code>, <code>RESERVE_CANCEL</code>, <code>LOTTERY_SINGLE</code>, <code>LOTTERY_MULTI</code>, <code>LOTTERY_LOST</code>, <code>OWNER_MESSAGE</code>, <code>IMAGE_REMOVED</code>)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define the types of notifications that can be sent in the app</li><li>Determine which notification card and actions are rendered in the user's notifications list</li></ul></td><td valign="top"><ul><li>Notification</li><li>NotificationList</li><li>NotificationLogViewModel</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store recipients, subject, message, notification type and timestamp.<br>- Represent lottery wins, losses, confirmations, cancellations, owner announcements and image removal.<br>- Store related reservation, campsite and lottery IDs.<br>- Maintain expiration status through `expired`.<br>- Store optional invitation deadlines through `expiresAt`.<br>- Provide reservation information for CSV confirmation exports.<br>- Supply data for entrant notifications, owner notification history and administrator logs. | - User<br>- Lottery<br>- Reservation<br>- OwnerRole<br>- AdminRole<br>- NotificationType<br>- WaitlistEntry<br>- NotificationRepository |
 
-<table>
-<tr><th colspan="2">Message</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the sender (owner), recipient (entrant), and related reservation</li><li>Know its content (up to 500 characters) and time sent</li><li>Provide read-only information for the admin&#x27;s message logs</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>EntrantRole</li><li>Reservation</li><li>AdminRole</li></ul></td></tr>
-</table>
+### NotificationType (Enum)
 
-<table>
-<tr><th colspan="2">Image</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know who uploaded it and its stored file reference</li><li>Know its type: campsite promo image or profile image</li><li>Know whether it has been flagged for review</li><li>Be removable by an admin, which notifies the uploader</li></ul></td><td valign="top"><ul><li>User</li><li>Campsite</li><li>AdminRole</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define notification categories: `RESERVE_CONFIRM`, `RESERVE_CANCEL`, `LOTTERY_SINGLE`, `LOTTERY_MULTI`, `LOTTERY_LOST`, `OWNER_MESSAGE` and `IMAGE_REMOVED`.<br>- Determine which notification cards and associated actions are displayed. | - Notification<br>- NotificationList<br>- NotificationLogViewModel |
 
-<table>
-<tr><th colspan="2">Report</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Report is not a user story; it represents the evidence an admin reviews before removing an owner under US 03.07.01.</li><li>Know the reported owner and campsite, the reason (e.g. misleading photos, not as described, confirmed booking cancelled), the app rule broken, and the date</li><li>Know how many campers made the same report</li><li>Know its status: open, dismissed, or resolved by removing the owner</li><li>Provide the evidence an admin reviews before removing an owner who violates app policy</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>EntrantRole</li><li>Campsite</li><li>AdminRole</li></ul></td></tr>
-</table>
+### Message
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store sender ID, recipient ID and associated reservation ID.<br>- Support communication in both directions between campsite owners and entrants.<br>- Store message content of up to 500 characters.<br>- Record the sending timestamp.<br>- Provide conversation history information.<br>- Provide read-only information for administrative message logs. | - User<br>- OwnerRole<br>- EntrantRole<br>- Reservation<br>- AdminRole<br>- MessageRepository |
+
+### Image
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store the uploader and stored file reference.<br>- Distinguish campsite promotional images from profile images.<br>- Support uploading, replacement and removal.<br>- Provide image information for administrative moderation.<br>- Support clearing references to administratively removed images.<br>- Associate image removal notifications with the uploader. | - User<br>- Campsite<br>- AdminRole<br>- ImageRepository<br>- AdminRemoval<br>- Notification |
+
+### Report
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Represent evidence reviewed by administrators under US 03.07.01.<br>- Identify the reported owner and campsite.<br>- Store the report reason, policy violation and date.<br>- Maintain the number of campers reporting the same issue.<br>- Track whether the report is open, dismissed or resolved.<br>- Provide evidence for owner removal decisions. | - OwnerRole<br>- EntrantRole<br>- Campsite<br>- AdminRole<br>- ReportRepository<br>- ReportStatus |
 
 ---
 
 ## Waitlist Feature (UI & Data)
 
-<table>
-<tr><th colspan="2">WaitlistEntry</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Link one entrant to one specific lottery waitlist</li><li>Know the entrant's user ID and resolved display name</li><li>Know when the entrant joined, so the waitlist can be sorted chronologically</li><li>Know the entrant's party size (defaults to 1, requires &ge; 1)</li><li>Record whether the entrant agreed to campsite rules and the exact timestamp of agreement (<code>rulesAcceptedAt</code>)</li><li>Validate that all required fields (IDs, party size &ge; 1, campsite rules acceptance) are satisfied before persistence (<code>validate()</code>)</li><li>Know its lifecycle status: <code>WAITING</code>, <code>WON</code>, <code>LOST</code>, <code>DECLINED</code>, or <code>RESERVED</code></li><li>Know its rolling lottery invite acceptance deadline (<code>inviteExpiresAt</code>) when promoted to <code>WON</code></li><li>Record whether a winner reserved or declined their draw invitation, and expire the win if the invite deadline or booking window ends</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>WaitlistStatus</li><li>Campsite</li><li>Reservation</li></ul></td></tr>
-</table>
+### WaitlistEntry
 
-<table>
-<tr><th colspan="2">WaitlistRepository (Interface)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define real-time observation flow of all waitlist entries for a given lottery (<code>observeForLottery</code>)</li><li>Define real-time observation flow for a specific user's waitlist entry in a lottery (<code>observeEntry</code>)</li><li>Retrieve an entrant's existing entry (<code>getEntry</code>), all entries for a lottery (<code>getEntriesForLottery</code>), or total entry count (<code>getEntryCount</code>)</li><li>Persist new or updated waitlist entry records after model validation (<code>save</code>)</li><li>Delete an entrant's record when they leave the waiting list (<code>deleteEntry</code> / <code>leaveWaitlist</code>)</li><li>Update an entrant's waitlist lifecycle status (<code>updateStatus</code> to <code>WON</code>, <code>DECLINED</code>, <code>RESERVED</code>, etc.)</li><li>Enforce business validation rules for joining (<code>joinWaitlist</code>): verify positive party size, verify mandatory rules acceptance, and verify that lottery capacity has not been exceeded</li><li>Support Rolling Lottery draws, decline refills, and invite expiry reconciliation (<code>drawNextReplacement</code>, <code>drawLotteryRound</code>, <code>autoRollOnDecline</code>, <code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>)</li></ul></td><td valign="top"><ul><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Associate one entrant with a specific lottery.<br>- Store entrant ID, display name, registration timestamp and party size.<br>- Record campsite rules acceptance and `rulesAcceptedAt`.<br>- Validate required fields through `validate()`.<br>- Maintain the entrant's lifecycle status.<br>- Store rolling invitation deadlines through `inviteExpiresAt`.<br>- Record whether an invitation was claimed or declined.<br>- Support expiration and standby withdrawal through the waitlist management workflow. | - User<br>- Lottery<br>- WaitlistStatus<br>- Campsite<br>- Reservation<br>- WaitlistRepository |
 
-<table>
-<tr><th colspan="2">FirestoreWaitlistRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> using Firebase Firestore</li><li>Map lottery entries to the Firestore subcollection path: <code>lotteries/{lotteryId}/entries/{userId}</code></li><li>Provide continuous real-time data streaming for all entries or a single user's entry using Firestore snapshot listeners and Kotlin callback flows</li><li>Safely detach snapshot listeners on flow cancellation to prevent memory leaks</li><li>Sort entrant records in memory chronologically by join timestamp (earliest first)</li><li>Evaluate existing waitlist entry count against <code>maxCapacity</code> and reject enrollments exceeding capacity</li><li>Validate campsite rules acceptance before writing new entrant records to Firestore</li><li>Update entry status fields (<code>updateStatus</code>) or delete entrant documents from the subcollection upon voluntary withdrawal</li><li>Run Rolling Lottery draws and automatic decline/expiry refills (<code>drawLotteryRound</code>, <code>autoRollOnDecline</code>, <code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>): check <code>isWithinRollingWindow</code>, stamp <code>inviteExpiresAt</code> via <code>computeInviteExpiryMillis</code>, pick <code>WAITING</code> entrants first with random fallback to <code>LOST</code> entries, and emit deduplicated win notifications (<code>notifications/lottery-roll-&lt;lotteryId&gt;-&lt;userId&gt;</code>) respecting <code>notificationsOptOut</code></li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
-</table>
+### WaitlistRepository (Interface)
 
-<table>
-<tr><th colspan="2">FakeWaitlistRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>WaitlistRepository</code> in memory with sample waitlist entries (<code>TestWaitlistEntries.all</code>) for unit tests and Compose previews</li><li>Simulate real-time updates via <code>MutableStateFlow</code> for observing entries, joining with validation/capacity checks, leaving, and updating entry status</li><li>Implement Rolling Lottery draws, decline refills, and overdue invite expiry (<code>drawNextReplacement</code>, <code>drawLotteryRound</code>, <code>autoRollOnDecline</code>, <code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>) in memory with optional lottery lookup and win notification emission for tests</li><li>Expose an optional <code>failure</code> exception property to test error handling paths</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe all lottery entries through `observeForLottery`.<br>- Observe an individual entrant through `observeEntry`.<br>- Retrieve entries and counts through `getEntry`, `getEntriesForLottery` and `getEntryCount`.<br>- Save validated entries.<br>- Remove entries through `deleteEntry` or `leaveWaitlist`.<br>- Update lifecycle statuses through `updateStatus`.<br>- Enforce party size, rules acceptance and capacity constraints through `joinWaitlist`.<br>- Support rolling draws, decline refills and invitation expiry through `drawNextReplacement`, `drawLotteryRound`, `autoRollOnDecline`, `reconcileExpiredInvites` and `expireOverdueInvites`. | - WaitlistEntry<br>- WaitlistStatus<br>- Lottery<br>- Notification<br>- WaitlistFullException<br>- RulesNotAcceptedException |
 
-<table>
-<tr><th colspan="2">WaitlistExceptions (Domain Errors)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Provide strongly typed domain exceptions for waitlist constraint violations</li><li><code>WaitlistFullException</code>: Signal that an entrant cannot join because the lottery has reached its configured maximum capacity limit</li><li><code>RulesNotAcceptedException</code>: Signal that an entrant cannot join because they did not explicitly check and accept the campsite policies</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>FirestoreWaitlistRepository</li><li>FakeWaitlistRepository</li><li>WaitlistViewModel</li></ul></td></tr>
-</table>
+### FirestoreWaitlistRepository
 
-<table>
-<tr><th colspan="2">WaitlistStatus (Enum)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define the standardized lifecycle states of an entrant on a waitlist</li><li><code>WAITING</code>: Active entrant waiting for the random draw</li><li><code>WON</code>: Selected in the draw and invited to complete booking</li><li><code>LOST</code>: Not selected in the draw</li><li><code>DECLINED</code>: Won the draw but turned down the reservation invitation</li><li><code>RESERVED</code>: Won the draw and successfully booked their campsite reservation</li></ul></td><td valign="top"><ul><li>WaitlistEntry</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement `WaitlistRepository` using Firestore.<br>- Store entries under `lotteries/{lotteryId}/entries/{userId}`.<br>- Stream real-time entry updates using snapshot listeners and callback flows.<br>- Remove listeners when observation ends.<br>- Sort entrants chronologically by registration timestamp.<br>- Enforce capacity and campsite rules acceptance.<br>- Update entry statuses and process voluntary withdrawal.<br>- Run rolling lottery replacement draws and decline refills.<br>- Reconcile expired invitations before the rolling cutoff.<br>- Prioritize `WAITING` entrants with random fallback to eligible `LOST` entries.<br>- Assign invitation deadlines and issue deduplicated notifications while respecting notification opt-out preferences. | - WaitlistRepository<br>- WaitlistEntry<br>- WaitlistStatus<br>- Lottery<br>- Notification<br>- Firebase Firestore<br>- WaitlistFullException<br>- RulesNotAcceptedException |
 
-<table>
-<tr><th colspan="2">WaitlistUiState (Sealed State Hierarchy)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Represent the complete UI state machine for waitlist screens and sections</li><li><code>Loading</code>: Initial asynchronous data retrieval from Firestore</li><li><code>NotWaitlisted</code>: Entrant has not joined; encapsulates lottery details, campsite rules, entrant count, capacity status (<code>isFull</code>), and rules checkbox state</li><li><code>Waitlisted</code>: Entrant is currently in the lottery pool; encapsulates the user's active <code>WaitlistEntry</code>, lottery details, and total entrant count</li><li><code>Success</code>: Transient state reporting successful operations (e.g. joined or left)</li><li><code>Error</code>: Failure state encapsulating user-facing error messages, capacity bounds, and fallback entrant data</li></ul></td><td valign="top"><ul><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>WaitlistViewModel</li></ul></td></tr>
-</table>
+### FakeWaitlistRepository
 
-<table>
-<tr><th colspan="2">WaitlistViewModel</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Act as the primary state holder and business controller for waitlist interactions</li><li>Observe the active lottery from <code>LotteryRepository</code> and associated campsite from <code>CampsiteRepository</code></li><li>Observe real-time waitlist status and all entrants sorted by join date from <code>WaitlistRepository</code></li><li>Resolve current user identity and display name from <code>UserRepository</code></li><li>Expose reactive state streams (<code>uiState</code>, <code>entrants</code>, <code>lottery</code>, <code>campsite</code>)</li><li>Handle entrant agreement changes for campsite rules (<code>onRulesAgreementChanged</code>)</li><li>Validate preconditions—including rules acceptance, capacity, and registration window status (<code>registrationWindow</code>)—before joining via <code>joinWaitlist()</code></li><li>Handle entrant voluntary withdrawal via <code>leaveWaitlist()</code></li><li>Allow a winner to decline their lottery invitation via <code>declineWin()</code>, setting status to <code>DECLINED</code></li><li>Catch domain errors (<code>WaitlistFullException</code>, <code>RulesNotAcceptedException</code>) and map them to friendly UI messages</li><li>Trigger <code>expireOverdueInvites</code> when loading or refreshing a waitlist so lapsed rolling invitations roll forward promptly</li><li>Provide error dismissal (<code>clearError</code>) and manual state refresh (<code>refresh</code>) actions</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>RegistrationWindow</li><li>WaitlistUiState</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>User</li><li>CurrentUser</li><li>WaitlistFullException</li><li>RulesNotAcceptedException</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement `WaitlistRepository` in memory using sample entries.<br>- Simulate real-time updates through `MutableStateFlow`.<br>- Support joining, leaving, validation and status changes.<br>- Simulate rolling draws, decline refills and invitation expiry.<br>- Expose configurable failures for testing. | - WaitlistRepository<br>- WaitlistEntry<br>- WaitlistStatus<br>- Lottery<br>- Notification<br>- TestWaitlistEntries |
 
-<table>
-<tr><th colspan="2">WaitlistScreen / LotteryWaitlistScreen (UI Controllers)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>WaitlistScreen</code>: Serve as the top-level screen controller for entrant lottery participation (US 01.01.06, 01.02.01, 01.02.02, 01.04.03)</li><li>Connect navigation arguments (campsite ID and optional lottery ID) to <code>WaitlistViewModel</code> and observe <code>WaitlistUiState</code></li><li>Restrict "View Entrants List" access to the lottery's owners and participating collaborator owners</li><li>Embed <code>RulesAgreementSection</code> and <code>JoinLotterySection</code>, routing winner claims dynamically to <code>SelectCampsiteScreen</code> (multi-site) or <code>ReserveDatesScreen</code> (single-site), and winner declines to <code>declineWin()</code></li><li><code>LotteryWaitlistScreen</code>: Lightweight navigation wrapper bridging a <code>lotteryId</code> route argument to <code>WaitlistEntrantsScreen</code></li><li>Render <code>RollingLotteryBadge</code> with the formatted rolling cutoff date (<code>Draws run until ...</code>) when the campsite is enrolled in Rolling Lottery</li><li>Route back navigation and entrant roster inspection via <code>TrailsTopBar</code></li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistUiState</li><li>WaitlistRoutes</li><li>TrailsTopBar</li><li>JoinLotterySection</li><li>RulesAgreementSection</li><li>RollingLotteryBadge</li><li>WaitlistEntrantsScreen</li></ul></td></tr>
-</table>
+### WaitlistExceptions (Domain Errors)
 
-<table>
-<tr><th colspan="2">WaitlistEntrantsScreen (UI Controller)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Serve as the screen controller for inspecting lottery entrants (US 02.09.01, 02.11.01)</li><li>Observe real-time list of enrolled entrants and lottery parameters from <code>WaitlistViewModel</code></li><li>Display header metrics: total entrants count, available winner spots, draw date, and registration close date</li><li>Render chronologically sorted entrant cards showing user initials, name, party size, and join date</li><li>Surface error messages via snackbar and display an empty state indicator when no entrants have joined</li><li>Provide top bar back navigation and support entrant notification hooks (<code>onNotifyClick</code>)</li></ul></td><td valign="top"><ul><li>WaitlistViewModel</li><li>WaitlistEntry</li><li>Lottery</li><li>Campsite</li><li>TrailsTopBar</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define typed exceptions for waitlist constraint violations.<br>- `WaitlistFullException`: indicate that lottery capacity has been reached.<br>- `RulesNotAcceptedException`: indicate that mandatory campsite rules were not accepted. | - WaitlistRepository<br>- FirestoreWaitlistRepository<br>- FakeWaitlistRepository<br>- WaitlistViewModel |
 
-<table>
-<tr><th colspan="2">JoinLotterySection (Component Controller)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Reusable UI section presenting join, leave, claim, and decline controls across waitlist and campsite details screens</li><li>Display loading indicator when waitlist status is being verified</li><li>Render join button when not on waitlist, gated by rules agreement, lottery availability, and registration window status (<code>registrationClosedLabel</code>)</li><li>Display capacity full warning banner when lottery capacity is reached</li><li>Switch appearance by <code>WaitlistStatus</code>: render active waitlist badge and "Leave Lottery Pool" button when <code>WAITING</code>; render winner banner with "Claim Reservation" and "Decline Win" buttons when <code>WON</code>; render declined or confirmed status banners when <code>DECLINED</code> or <code>RESERVED</code></li><li>Render error banners upon operation failures</li></ul></td><td valign="top"><ul><li>WaitlistUiState</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>WaitlistViewModel</li><li>RegistrationWindow</li></ul></td></tr>
-</table>
+### WaitlistStatus (Enum)
 
-<table>
-<tr><th colspan="2">RulesAgreementSection</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Display campsite rules, quiet hours, and cancellation policies to the entrant inside a scrollable card</li><li>Render mandatory acknowledgment checkbox ("I have read and agree to follow these campsite rules") with dynamic helper text</li><li>Communicate checkbox state toggles back to the controller</li><li>Prevent entrant from joining a lottery or confirming a reservation until rules are accepted</li></ul></td><td valign="top"><ul><li>Campsite</li><li>WaitlistViewModel</li><li>ConfirmReservationScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - `WAITING`: entrant is waiting for the draw.<br>- `WON`: entrant has received a booking invitation.<br>- `LOST`: entrant was not selected.<br>- `DECLINED`: entrant declined a booking invitation.<br>- `RESERVED`: entrant successfully completed a reservation. | - WaitlistEntry<br>- WaitlistRepository<br>- WaitlistViewModel |
 
-<table>
-<tr><th colspan="2">WaitlistRoutes / waitlistGraph (Navigation)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define route constants and argument-safe route builder helpers for all waitlist and booking screens (<code>LOTTERY_WAITLIST</code>, <code>WAITLIST_SCREEN</code>, <code>WAITLIST_ENTRANTS</code>, <code>SELECT_CAMPSITE</code>, <code>RESERVE_DATES</code>, <code>CONFIRM_RESERVATION</code>, <code>CONFIRM_RESERVATION_DETAILS</code>)</li><li>Register composable destinations into the shared <code>NavGraphBuilder</code> and parse route parameters cleanly</li></ul></td><td valign="top"><ul><li>WaitlistScreen</li><li>LotteryWaitlistScreen</li><li>WaitlistEntrantsScreen</li><li>SelectCampsiteScreen</li><li>ReserveDatesScreen</li><li>ConfirmReservationScreen</li></ul></td></tr>
-</table>
+### WaitlistUiState (Sealed State Hierarchy)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Represent `Loading`, `NotWaitlisted`, `Waitlisted`, `Success` and `Error` states.<br>- Maintain lottery information, entrant records and entry counts.<br>- Maintain capacity and campsite rules acceptance information.<br>- Provide user-facing errors and operation outcomes. | - WaitlistEntry<br>- Lottery<br>- Campsite<br>- WaitlistViewModel |
+
+### WaitlistViewModel
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe the active lottery, campsite and entrant records.<br>- Resolve the current entrant's identity and display name.<br>- Expose reactive UI state and entrant lists.<br>- Manage campsite rules agreement.<br>- Validate registration windows, capacity and enrollment eligibility.<br>- Handle joining and leaving through `joinWaitlist()` and `leaveWaitlist()`.<br>- Handle declining invitations through `declineWin()`.<br>- Trigger overdue invitation reconciliation through `expireOverdueInvites`.<br>- Convert domain errors into user-facing messages.<br>- Provide refresh and error dismissal actions. | - WaitlistRepository<br>- LotteryRepository<br>- CampsiteRepository<br>- UserRepository<br>- CurrentUser<br>- RegistrationWindow<br>- WaitlistUiState<br>- WaitlistEntry |
+
+### WaitlistScreen / LotteryWaitlistScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present lottery participation information.<br>- Connect navigation arguments to `WaitlistViewModel`.<br>- Display campsite rules and lottery participation controls.<br>- Restrict entrant roster access to lottery owners and participating collaborators.<br>- Route winning entrants to campsite selection or date reservation.<br>- Display rolling lottery badges and cutoff dates.<br>- Provide navigation to entrant inspection and previous screens. | - WaitlistViewModel<br>- WaitlistUiState<br>- WaitlistRoutes<br>- JoinLotterySection<br>- RulesAgreementSection<br>- RollingLotteryBadge<br>- WaitlistEntrantsScreen<br>- TrailsTopBar |
+
+### WaitlistEntrantsScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present real-time lottery entrant information (US 02.09.01, US 02.11.01).<br>- Display entrant count, winner capacity and registration dates.<br>- Present entrants in chronological order with names, party sizes and registration dates.<br>- Provide access to owner notification composition.<br>- Display empty and error states. | - WaitlistViewModel<br>- WaitlistEntry<br>- Lottery<br>- Campsite<br>- ComposeNotificationViewModel<br>- TrailsTopBar |
+
+### JoinLotterySection
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present reusable joining, leaving, claiming and declining controls.<br>- Require campsite rules acceptance before joining.<br>- Display registration availability and capacity warnings.<br>- Display controls according to the current `WaitlistStatus`.<br>- Present winning, declined and confirmed reservation states.<br>- Display operation errors. | - WaitlistUiState<br>- WaitlistEntry<br>- WaitlistStatus<br>- WaitlistViewModel<br>- RegistrationWindow |
+
+### RulesAgreementSection
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display campsite rules, quiet hours and cancellation policies.<br>- Provide the mandatory rules acknowledgment checkbox.<br>- Communicate agreement changes to the controlling ViewModel.<br>- Prevent joining or confirming a reservation without rules acceptance. | - Campsite<br>- WaitlistViewModel<br>- ConfirmReservationScreen |
+
+### WaitlistRoutes / waitlistGraph
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define routes for waitlist participation, entrant inspection, campsite selection, date reservation and booking confirmation.<br>- Provide argument-safe route builders.<br>- Register composable destinations and parse navigation parameters. | - WaitlistScreen<br>- LotteryWaitlistScreen<br>- WaitlistEntrantsScreen<br>- SelectCampsiteScreen<br>- ReserveDatesScreen<br>- ConfirmReservationScreen |
 
 ---
 
 ## Booking & Reservation Feature (UI & Data)
 
-<table>
-<tr><th colspan="2">ReservationStatus (Enum)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define the lifecycle status values for confirmed campsite reservations</li><li><code>ACTIVE</code>: Reservation is confirmed and active</li><li><code>CANCELLED</code>: Reservation was cancelled by the entrant or owner</li><li><code>REJECTED</code>: Reservation was rejected or revoked by an owner or administrator</li></ul></td><td valign="top"><ul><li>Reservation</li><li>ReservationRepository</li></ul></td></tr>
-</table>
+### ReservationStatus (Enum)
 
-<table>
-<tr><th colspan="2">ReservationRepository (Interface)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define real-time flows for observing all reservations at a campsite (<code>observeForCampsite</code>) or held by a user (<code>observeForUser</code>)</li><li>Retrieve a single reservation by ID (<code>getById</code>)</li><li>Persist new or updated reservations and return the stored document ID (<code>save</code>)</li><li>Update the lifecycle status of an existing reservation (<code>updateStatus</code>) or delete a reservation permanently (<code>delete</code>)</li></ul></td><td valign="top"><ul><li>Reservation</li><li>ReservationStatus</li><li>FirestoreReservationRepository</li><li>FakeReservationRepository</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - `ACTIVE`: reservation is confirmed.<br>- `CANCELLED`: reservation was cancelled.<br>- `REJECTED`: reservation was rejected or revoked.<br>- Provide standardized lifecycle values for reservation management. | - Reservation<br>- ReservationRepository |
 
-<table>
-<tr><th colspan="2">FirestoreReservationRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>ReservationRepository</code> backed by the Firestore <code>reservations</code> collection</li><li>Initialize Firestore lazily so JVM unit tests never prematurely touch Firebase</li><li>Stream real-time campsite and user reservations via snapshot listeners and Kotlin callback flows, cleaning up listeners on cancellation</li><li>Generate a document ID if missing or overwrite by ID when saving, update status strings, and delete documents</li><li>Log and recover gracefully with empty streams/null results on Firestore errors</li></ul></td><td valign="top"><ul><li>ReservationRepository</li><li>Reservation</li><li>ReservationStatus</li><li>Collections</li><li>Firebase Firestore</li></ul></td></tr>
-</table>
+### ReservationRepository (Interface)
 
-<table>
-<tr><th colspan="2">FakeReservationRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>ReservationRepository</code> in memory seeded with <code>TestReservations.all</code> for local testing and Compose previews</li><li>Support real-time flows, lookups, saving, status updates, and deletion in memory</li><li>Expose an optional <code>failure</code> exception hook to test error states</li></ul></td><td valign="top"><ul><li>ReservationRepository</li><li>Reservation</li><li>ReservationStatus</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe reservations for a campsite through `observeForCampsite`.<br>- Observe reservations for a user through `observeForUser`.<br>- Retrieve individual reservations through `getById`.<br>- Save new or updated reservations.<br>- Update lifecycle status through `updateStatus`.<br>- Permanently remove reservations through `delete`. | - Reservation<br>- ReservationStatus<br>- FirestoreReservationRepository<br>- FakeReservationRepository |
 
-<table>
-<tr><th colspan="2">SelectCampsiteViewModel / SelectCampsiteUiState</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Manage loading, error, and success states (<code>SelectCampsiteUiState</code>) for multi-campsite lottery winners (US 01.04.02, 02.04.02)</li><li>Verify whether the user already holds an active reservation for the lottery and fail with an expired-invitation error if already booked</li><li>Load the winning <code>Lottery</code> and resolve all <code>Campsite</code> objects listed in <code>campsiteIds</code></li><li>Observe <code>PreferencesRepository</code> and compute CampMatch compatibility scores (<code>matchScores</code>) via <code>CampsiteMatcher.calculateMatch</code> when the camper has configured preferences</li><li>Expose a <code>loadCampsites()</code> retry action when fetching fails</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>PreferencesRepository</li><li>CampsiteMatcher</li><li>CurrentUser</li><li>Lottery</li><li>Campsite</li><li>SelectCampsiteScreen</li></ul></td></tr>
-</table>
+### FirestoreReservationRepository
 
-<table>
-<tr><th colspan="2">SelectCampsiteScreen</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Display the list of eligible campsites won in a multi-site lottery, separated by green "OR" dividers (<code>AlternativeDivider</code>)</li><li>Render campsite cards (<code>CampsiteSelectionCard</code>) showing photo, name, location, occupancy, a CampMatch <code>MatchScoreBadge</code> above the nightly rate when preferences are configured, and a selection button</li><li>Handle loading spinner and error/retry states (including expired invitations)</li><li>Navigate to <code>ReserveDatesScreen</code> with the selected campsite and lottery ID</li></ul></td><td valign="top"><ul><li>SelectCampsiteViewModel</li><li>SelectCampsiteUiState</li><li>MatchScoreBadge</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement `ReservationRepository` using the Firestore `reservations` collection.<br>- Initialize Firestore lazily for test compatibility.<br>- Stream campsite and user reservations using snapshot listeners.<br>- Remove listeners when observation ends.<br>- Generate document IDs and persist reservation updates.<br>- Update reservation statuses and delete documents.<br>- Handle Firestore failures gracefully. | - ReservationRepository<br>- Reservation<br>- ReservationStatus<br>- Collections<br>- Firebase Firestore |
 
-<table>
-<tr><th colspan="2">ReserveDatesViewModel / ReserveDatesUiState</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Compute open booking days by intersecting campsite availability with the lottery booking window, removing past days, and subtracting already-booked days from campsite and user reservations</li><li>Call <code>expireOverdueInvites</code> on load, check the entry&#x27;s <code>inviteExpiresAt</code> deadline alongside existing bookings, mark overdue or booked invitations expired (<code>isExpired = true</code>), and expose formatted <code>inviteDeadlineText</code></li><li>Prefill entrant contact details (name, email, phone) from <code>UserRepository</code> and manage form edits and guest counts within campsite occupancy bounds</li><li>Handle contiguous open date-range selection via <code>onDayTapped()</code></li><li>Allow the winner to decline the lottery invitation via <code>declineLottery()</code>, updating waitlist status to <code>DECLINED</code> and marking the win notification expired in Firestore</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>ReservationRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>CurrentUser</li><li>ReserveDatesScreen</li></ul></td></tr>
-</table>
+### FakeReservationRepository
 
-<table>
-<tr><th colspan="2">ReserveDatesScreen / WinnerAvailabilityCalendar</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Display entrant contact inputs, guest count stepper, and an interactive calendar (<code>WinnerAvailabilityCalendar</code>) showing open, selected, and red booked/conflicting days</li><li>Surface expired-invitation warning banners, rolling invite deadline banners (<code>Respond by ...</code>), and double-booking notes</li><li>Navigate to <code>ConfirmReservationScreen</code> with chosen dates, guest count, and contact details when "Reserve" is tapped</li><li>Present a confirmation dialog before invoking <code>declineLottery()</code> when "Decline Lottery" is tapped</li></ul></td><td valign="top"><ul><li>ReserveDatesViewModel</li><li>ReserveDatesUiState</li><li>TrailsTopBar</li><li>WaitlistRoutes</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement `ReservationRepository` in memory using sample reservations.<br>- Simulate reactive observations, lookups, saving and deletion.<br>- Support reservation status changes.<br>- Expose configurable failures for testing. | - ReservationRepository<br>- Reservation<br>- ReservationStatus<br>- TestReservations |
 
-<table>
-<tr><th colspan="2">ConfirmReservationScreen</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load campsite metadata, rules, and cancellation policy for final booking review (US 01.04.01, 01.04.02, 02.11.01)</li><li>Display a booking summary (campsite photo, stay dates, night count, guest count, dynamically computed total price) alongside <code>RulesAgreementSection</code></li><li>Validate against overlapping active reservations for the current user before saving</li><li>Persist the confirmed <code>Reservation</code> via <code>ReservationRepository</code>, update the waitlist entry to <code>WaitlistStatus.RESERVED</code>, and mark the lottery win notification as <code>expired = true</code> in Firestore</li><li>Pop intermediate booking screens cleanly back to the notifications or reservations list upon confirmation</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ReservationRepository</li><li>WaitlistRepository</li><li>RulesAgreementSection</li><li>Reservation</li><li>WaitlistStatus</li><li>TrailsTopBar</li><li>CurrentUser</li></ul></td></tr>
-</table>
+### SelectCampsiteViewModel / SelectCampsiteUiState
 
-<table>
-<tr><th colspan="2">ReservationList / ReservationViewModel</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Get a list of all reservations of the current user</li><li>If user has no reservations, display empty state; otherwise display the list</li><li>Filter and show reservations by active or past</li><li>Get campsite details, image, and name related to each reservation</li><li>Save a CSV export of a reservation to the user's device</li><li>Allow reservation cancellation and trigger a cancellation notification</li><li>Format timestamps for CSV export (<code>csvTimestamp</code>) and displayable date ranges (<code>timestampToString</code>)</li><li>Calculate reservation night count via helper in <code>NotificationList</code></li></ul></td><td valign="top"><ul><li>AppContainer</li><li>Campsite</li><li>Reservation</li><li>ReservationStatus</li><li>TrailsTopBar</li><li>NotificationList</li><li>ShellEmptyState</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Manage campsite selection for multi-campsite lottery winners.<br>- Prevent duplicate reservations from the same lottery invitation.<br>- Load participating campsites from `Lottery.campsiteIds`.<br>- Observe camper preferences.<br>- Calculate CampMatch compatibility scores through `CampsiteMatcher.calculateMatch`.<br>- Expose campsite selection, loading, error and retry states. | - LotteryRepository<br>- CampsiteRepository<br>- ReservationRepository<br>- PreferencesRepository<br>- CampsiteMatcher<br>- CurrentUser<br>- SelectCampsiteScreen |
 
-<table>
-<tr><th colspan="2">FirebaseTestSeeder</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Seed genuine Firestore documents on demand (campsites including Rolling Lottery enrollment via <code>RollingLotteryConstants.TAG</code>, multi-site win, single-site win, and lost lotteries with <code>rollingCutoffDaysBeforeBooking</code>, 24h win <code>inviteExpiresAt</code> deadlines, waitlist entries, winner notifications, and Alex Rivera&#x27;s (&quot;Not picked yet&quot;) rolling standby notifications) for end-to-end testing without waiting for scheduled draws</li><li>Purge legacy sample keys and stale entrant reservations before seeding to avoid duplicate cards</li><li>Provide <code>cleanAll()</code> to remove seeded test lotteries, waitlist entries, test notifications, and entrant reservations from Firestore to restore a clean default state</li></ul></td><td valign="top"><ul><li>Firebase Firestore</li><li>Collections</li><li>Lottery</li><li>WaitlistEntry</li><li>Notification</li><li>Reservation</li><li>RollingLotteryConstants</li><li>TestUsers</li></ul></td></tr>
-</table>
+### SelectCampsiteScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display available campsite alternatives from multi-campsite lotteries.<br>- Present campsite images, names, locations, occupancy and prices.<br>- Display personalized `MatchScoreBadge` values.<br>- Handle loading and expired invitation errors.<br>- Navigate to date selection for the chosen campsite. | - SelectCampsiteViewModel<br>- SelectCampsiteUiState<br>- MatchScoreBadge<br>- TrailsTopBar<br>- WaitlistRoutes |
+
+### ReserveDatesViewModel / ReserveDatesUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Compute available dates using campsite availability and the lottery booking window.<br>- Exclude past dates and conflicting reservations.<br>- Reconcile expired invitations through `expireOverdueInvites`.<br>- Check `inviteExpiresAt` and existing reservations.<br>- Expose invitation expiry and deadline information.<br>- Prefill entrant contact details.<br>- Manage guest counts within campsite occupancy limits.<br>- Support contiguous date-range selection.<br>- Handle declining invitations and updating waitlist and notification states. | - LotteryRepository<br>- CampsiteRepository<br>- ReservationRepository<br>- WaitlistRepository<br>- UserRepository<br>- CurrentUser<br>- ReserveDatesScreen |
+
+### ReserveDatesScreen / WinnerAvailabilityCalendar
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display entrant contact fields and guest count controls.<br>- Display available, selected and booked calendar dates.<br>- Present invitation expiry warnings and rolling lottery deadlines.<br>- Display reservation conflict information.<br>- Navigate to reservation confirmation.<br>- Confirm declining a lottery invitation before processing it. | - ReserveDatesViewModel<br>- ReserveDatesUiState<br>- TrailsTopBar<br>- WaitlistRoutes |
+
+### ConfirmReservationScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display campsite information and the final booking summary.<br>- Calculate total price from stay duration and nightly price.<br>- Present campsite rules and cancellation policies.<br>- Require rules acceptance.<br>- Validate overlapping active reservations.<br>- Persist confirmed reservations.<br>- Update the associated waitlist entry to `RESERVED`.<br>- Mark the lottery win notification as expired or no longer actionable.<br>- Return to the notifications or reservations list after confirmation. | - CampsiteRepository<br>- ReservationRepository<br>- WaitlistRepository<br>- RulesAgreementSection<br>- Reservation<br>- WaitlistStatus<br>- CurrentUser<br>- TrailsTopBar |
+
+### ReservationList / ReservationViewModel
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve reservations belonging to the current user.<br>- Categorize reservations into active and past stays.<br>- Resolve campsite names, images and reservation details.<br>- Allow eligible reservation cancellations.<br>- Generate cancellation notifications.<br>- Export reservations as CSV files.<br>- Format reservation timestamps and stay dates.<br>- Provide access to reservation-related messaging.<br>- Display empty reservation states. | - AppContainer<br>- ReservationRepository<br>- Campsite<br>- Reservation<br>- ReservationStatus<br>- NotificationList<br>- MessageRepository<br>- TrailsTopBar<br>- ShellEmptyState |
+
+### FirebaseTestSeeder
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Seed Firestore with sample campsites, lotteries, entrants and reservations.<br>- Support single-campsite and multi-campsite win scenarios.<br>- Support lottery loss and rolling lottery standby scenarios.<br>- Configure rolling invitation deadlines for testing.<br>- Seed relevant notifications and waitlist entries.<br>- Purge stale sample records before reseeding.<br>- Provide `cleanAll()` to remove seeded data. | - Firebase Firestore<br>- Collections<br>- Lottery<br>- WaitlistEntry<br>- Notification<br>- Reservation<br>- RollingLotteryConstants<br>- TestUsers |
 
 ---
 
 ## Notification Features (UI & Data)
 
-<table>
-<tr><th colspan="2">NotificationRepository (Interface)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe all notifications for a specific user (<code>observeForUser</code>) or across all users (<code>observeAll</code>) in real time</li><li>Get notifications already loaded for a user by ID (<code>getNotif</code>)</li><li>Send a notification to a given user ID (<code>sendNotif</code>), or send once under a stable key to prevent duplicates (<code>sendOnce</code>)</li><li>Check if a notification exists for a reservation confirmation (<code>checkNotif</code>) or cancellation (<code>checkCancelledNotif</code>)</li></ul></td><td valign="top"><ul><li>Notification</li><li>NotificationType</li><li>Reservation</li></ul></td></tr>
-</table>
+### NotificationRepository (Interface)
 
-<table>
-<tr><th colspan="2">FakeNotificationRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>NotificationRepository</code> in memory with sample notifications for development and tests</li><li>Support live flows, deduplicated <code>sendOnce</code>, opt-out checks, and reservation notification checks in memory</li></ul></td><td valign="top"><ul><li>Notification</li><li>NotificationType</li><li>Reservation</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe notifications through `observeForUser` and `observeAll`.<br>- Retrieve loaded notifications through `getNotif`.<br>- Send notifications through `sendNotif`.<br>- Prevent duplicate delivery through `sendOnce`.<br>- Check existing confirmation and cancellation notifications through `checkNotif` and `checkCancelledNotif`. | - Notification<br>- NotificationType<br>- Reservation<br>- FirestoreNotificationRepository<br>- FakeNotificationRepository |
 
-<table>
-<tr><th colspan="2">FirestoreNotificationRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Read and write documents in the Firestore <code>notifications</code> collection</li><li>Observe live notifications for one user (<code>observeForUser</code>) or all users (<code>observeAll</code>)</li><li>Add notifications for a user (skipping when the user opted out) and support idempotent <code>sendOnce</code> writes</li><li>Check for existing confirmation or cancellation notifications for a specific reservation</li></ul></td><td valign="top"><ul><li>Notification</li><li>NotificationType</li><li>Reservation</li><li>Collections</li></ul></td></tr>
-</table>
+### FakeNotificationRepository
 
-<table>
-<tr><th colspan="2">NotificationList / NotificationViewModel</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Check if the current user has any notifications</li><li>Render the corresponding cards for each notification type, check <code>expiresAt</code> deadlines to display &quot;Respond by ...&quot; or expire overdue win actions, route winner/reservation actions, and on rolling &quot;Not picked yet&quot; cards observe the entrant&#x27;s <code>WaitlistEntry</code> and offer a <strong>Withdraw</strong> button (<code>leaveWaitlist</code>) while keeping them eligible in the pool by default</li><li>Calculate the number of nights a reservation lasts</li><li>Use <code>ReservationList.timestampToString</code> to format stay date ranges</li></ul></td><td valign="top"><ul><li>AppContainer</li><li>Campsite</li><li>Notification</li><li>NotificationType</li><li>ReservationList</li><li>WaitlistRepository</li><li>WaitlistEntry</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement notification persistence in memory.<br>- Provide sample notifications for testing.<br>- Simulate live notification updates.<br>- Support deduplicated sending, notification opt-out checks and reservation notification checks. | - NotificationRepository<br>- Notification<br>- NotificationType<br>- Reservation |
 
-<table>
-<tr><th colspan="2">LotteryResultNotifier</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>After the draw marks waitlist entries as won or lost, create the matching win or loss notification for the user (US 01.03.01, 01.03.02)</li><li>Choose single-campsite or multi-campsite win (attaching <code>inviteExpiresAt</code> and response deadline copy), or rolling &quot;Not picked yet&quot; vs. final loss from the lottery when <code>isRollingLottery</code> and <code>isWithinRollingWindow</code> apply</li><li>Send each result once per lottery per user (key <code>lottery-&lt;lotteryId&gt;-&lt;userId&gt;</code>)</li><li>Run when the Notifications tab opens (<code>sync</code>)</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>NotificationRepository</li><li>WaitlistEntry</li><li>CampsiteRepository</li><li>UserRepository</li><li>RollingLotteryConstants</li><li>Lottery draw (Cloud Function)</li></ul></td></tr>
-</table>
+### FirestoreNotificationRepository
 
-<table>
-<tr><th colspan="2">NotificationsTabViewModel / NotificationsUiState</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load the current user&#x27;s notifications live and expose <code>Loading</code>, <code>Loaded</code> or <code>Error</code></li><li>Ask <code>LotteryResultNotifier</code> to create any missing win or loss notifications first</li><li>Retry after an error</li></ul></td><td valign="top"><ul><li>NotificationRepository</li><li>LotteryResultNotifier</li><li>CurrentUser</li><li>NotificationsScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Persist notifications using the Firestore `notifications` collection.<br>- Stream notifications for individual users or administrators.<br>- Respect user notification opt-out preferences.<br>- Support idempotent `sendOnce` operations.<br>- Check for existing booking confirmation and cancellation notifications. | - NotificationRepository<br>- Notification<br>- NotificationType<br>- Reservation<br>- Collections<br>- Firebase Firestore |
+
+### NotificationList / NotificationViewModel
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve and display notifications for the current user.<br>- Render cards according to notification type.<br>- Display reservation confirmations and cancellations.<br>- Display lottery win and loss notifications.<br>- Present invitation deadlines and disable expired claim actions.<br>- Observe rolling standby entries and provide withdrawal controls.<br>- Keep eligible standby entrants in the pool by default.<br>- Format reservation dates and stay durations.<br>- Route users to relevant reservation screens. | - AppContainer<br>- Campsite<br>- Notification<br>- NotificationType<br>- ReservationList<br>- WaitlistRepository<br>- WaitlistEntry |
+
+### LotteryResultNotifier
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Generate notifications after draw results are persisted.<br>- Distinguish winning and losing entrants (US 01.03.01, US 01.03.02).<br>- Distinguish single-campsite and multi-campsite invitations.<br>- Attach rolling invitation deadlines.<br>- Distinguish rolling standby notifications from final losses.<br>- Send results once per lottery and user using stable notification keys.<br>- Synchronize missing results when the notifications tab opens. | - WaitlistRepository<br>- LotteryRepository<br>- NotificationRepository<br>- WaitlistEntry<br>- CampsiteRepository<br>- UserRepository<br>- RollingLotteryConstants<br>- Lottery draw (Cloud Function) |
+
+### NotificationsTabViewModel / NotificationsUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe notifications for the current user.<br>- Request missing result notifications through `LotteryResultNotifier`.<br>- Expose loading, loaded and error states.<br>- Provide retry functionality. | - NotificationRepository<br>- LotteryResultNotifier<br>- CurrentUser<br>- NotificationsScreen |
 
 ---
 
 ## Owner Notifications Feature (UI & Data)
 
-<table>
-<tr><th colspan="2">SentNotification / SentRecipient</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Record one message an owner sent to a lottery waitlist: owner, lottery, campsite name, subject, message and time sent</li><li>Keep the list of recipients (id, name, party size) as they were when it was sent</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>Lottery</li><li>Notification</li><li>SentNotificationRepository</li></ul></td></tr>
-</table>
+### SentNotification / SentRecipient
 
-<table>
-<tr><th colspan="2">SentNotificationRepository (Interface) / FirestoreSentNotificationRepository / FakeSentNotificationRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Save a sent message and return its id</li><li>Observe one owner&#x27;s sent messages live, newest first (US 02.10.02)</li><li>Get one sent message by id for its details page</li><li>Firestore version: the <code>sentNotifications</code> collection; Fake version: in memory for tests</li></ul></td><td valign="top"><ul><li>SentNotification</li><li>OwnerNotifyContainer</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store owner-generated lottery notifications.<br>- Maintain owner ID, lottery ID, campsite name, subject, message and sending time.<br>- Preserve the recipient IDs, names and party sizes as they were when the notification was sent. | - OwnerRole<br>- Lottery<br>- Notification<br>- SentNotificationRepository |
 
-<table>
-<tr><th colspan="2">ComposeNotificationViewModel / ComposeUiState / NotifyForm</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load the lottery, campsite name and current waitlist entrants as the recipients (US 02.10.01)</li><li>Hold the subject and message, and validate them: both required, message up to 500 characters</li><li>Send one <code>OWNER_MESSAGE</code> notification to each entrant (opted-out users are skipped) and save a <code>SentNotification</code> record</li><li>Report sending, sent or failed</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>WaitlistRepository</li><li>NotificationRepository</li><li>SentNotificationRepository</li><li>CurrentUser</li></ul></td></tr>
-</table>
+### SentNotificationRepository / FirestoreSentNotificationRepository / FakeSentNotificationRepository
 
-<table>
-<tr><th colspan="2">SentNotificationsViewModel / SentNotificationDetailsViewModel</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>List everything the current owner has sent, newest first, with a filter by lottery (US 02.10.02)</li><li>Load one sent message with its full text and recipient list</li></ul></td><td valign="top"><ul><li>SentNotificationRepository</li><li>CurrentUser</li><li>SentNotificationsScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Save sent notification records.<br>- Observe an owner's notification history in reverse chronological order.<br>- Retrieve individual sent notifications.<br>- Persist records through the `sentNotifications` Firestore collection.<br>- Provide an in-memory implementation for testing. | - SentNotification<br>- SentRecipient<br>- OwnerNotifyContainer<br>- Firebase Firestore |
 
-<table>
-<tr><th colspan="2">Owner notification screens (New notification, Sent notifications, Sent details)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>New notification: show "To: N entrants" with names, subject and message fields with a counter, and a "Notification sent" dialog</li><li>Sent notifications: list past messages; tapping one opens its details</li><li>Open from the "Notify entrants" button on the owner&#x27;s waitlist screen</li></ul></td><td valign="top"><ul><li>ComposeNotificationViewModel</li><li>SentNotificationsViewModel</li><li>OwnerNotifyRoutes</li><li>WaitlistEntrantsScreen</li><li>TrailsTopBar</li></ul></td></tr>
-</table>
+### ComposeNotificationViewModel / ComposeUiState / NotifyForm
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Load the selected lottery and its enrolled entrants.<br>- Maintain subject and message fields.<br>- Require non-empty subject and message, with a 500-character message limit.<br>- Send `OWNER_MESSAGE` notifications to eligible recipients.<br>- Respect notification opt-out preferences.<br>- Save the sent notification record.<br>- Expose sending, success and failure states (US 02.10.01). | - LotteryRepository<br>- CampsiteRepository<br>- WaitlistRepository<br>- NotificationRepository<br>- SentNotificationRepository<br>- CurrentUser |
+
+### SentNotificationsViewModel / SentNotificationDetailsViewModel
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve notifications sent by the current owner (US 02.10.02).<br>- Sort sent notifications newest first.<br>- Filter notifications by lottery.<br>- Retrieve full notification content and recipient information. | - SentNotificationRepository<br>- CurrentUser<br>- SentNotificationsScreen |
+
+### Owner notification screens
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display notification composition fields and recipient counts.<br>- Present subject, message and character counter.<br>- Display successful sending confirmation.<br>- Display notification history and individual notification details.<br>- Provide navigation from the owner's entrant roster. | - ComposeNotificationViewModel<br>- SentNotificationsViewModel<br>- SentNotificationDetailsViewModel<br>- OwnerNotifyRoutes<br>- WaitlistEntrantsScreen<br>- TrailsTopBar |
 
 ---
 
 ## Campsite Feature (UI & Data)
 
-<table>
-<tr><th colspan="2">CampsiteRepository (Interface)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define real-time observation of all campsites, an owner&#x27;s campsites, and a single campsite by ID</li><li>Fetch one campsite once by ID</li><li>Save a new or edited campsite and return its ID</li><li>Delete a campsite by ID</li><li>Let screens and ViewModels depend only on this interface, so the fake and Firestore versions can be swapped</li></ul></td><td valign="top"><ul><li>Campsite</li><li>FakeCampsiteRepository</li><li>FirestoreCampsiteRepository</li></ul></td></tr>
-</table>
+### CampsiteRepository (Interface)
 
-<table>
-<tr><th colspan="2">FirestoreCampsiteRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> using the Firestore <code>campsites</code> collection</li><li>Stream live updates with snapshot listeners and Kotlin callback flows, removing listeners when the flow is cancelled</li><li>Query an owner&#x27;s campsites by <code>ownerId</code></li><li>Create a new document ID for a new campsite, or overwrite the existing document on edit</li><li>Delete a campsite document</li><li>Start Firebase lazily so JVM unit tests never touch it</li><li>On a Firestore error, log it and emit an empty result instead of crashing the app</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>CampsiteDocument</li><li>Campsite</li><li>Firebase Firestore</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define real-time observation of all campsites, owner campsites and individual campsites.<br>- Retrieve individual campsite records.<br>- Save new or modified campsites.<br>- Delete campsites.<br>- Abstract campsite persistence from UI components. | - Campsite<br>- FakeCampsiteRepository<br>- FirestoreCampsiteRepository |
 
-<table>
-<tr><th colspan="2">CampsiteDocument (Firestore mapping)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Convert a Campsite into a Firestore map (every field except the ID, which is the document ID)</li><li>Store availability as a list of <code>{start, end}</code> timestamps</li><li>Rebuild a Campsite from a Firestore document, falling back to defaults for missing or mistyped fields</li></ul></td><td valign="top"><ul><li>Campsite</li><li>FirestoreCampsiteRepository</li></ul></td></tr>
-</table>
+### FirestoreCampsiteRepository
 
-<table>
-<tr><th colspan="2">FakeCampsiteRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>CampsiteRepository</code> in memory with sample campsites (<code>TestCampsites</code>) for development and tests</li><li>Assign IDs to new campsites, replace existing ones on edit, and delete them</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>Campsite</li><li>TestCampsites</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement campsite persistence using the Firestore `campsites` collection.<br>- Stream updates using snapshot listeners and callback flows.<br>- Remove listeners on cancellation.<br>- Query campsites by owner ID.<br>- Create, update and delete campsite documents.<br>- Initialize Firebase lazily for unit testing.<br>- Handle Firestore errors without crashing the application. | - CampsiteRepository<br>- CampsiteDocument<br>- Campsite<br>- Firebase Firestore |
 
-<table>
-<tr><th colspan="2">AppContainer</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Create one shared instance of each repository for the whole app, including persistent <code>preferencesRepository(context)</code> (<code>LocalPreferencesRepository</code>) for CampMatch</li><li>Choose the fake or Firestore implementation in one place, so no screen changes when the data source changes</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>ReservationRepository</li><li>UserRepository</li><li>PreferencesRepository</li><li>LocalPreferencesRepository</li></ul></td></tr>
-</table>
+### CampsiteDocument (Firestore Mapping)
 
-<table>
-<tr><th colspan="2">HostingViewModel</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe the current owner's campsites and lotteries (US 02.03.01)</li><li>Filter campsites by the search query (name or location)</li><li>Mark which campsites are in an active lottery and count them</li><li>Expose <code>HostingUiState</code> to the screen</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>CurrentUser</li><li>HostingScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Convert campsite models to Firestore maps.<br>- Use the Firestore document ID as the campsite identifier.<br>- Convert availability into start/end timestamp ranges.<br>- Reconstruct campsite models using appropriate defaults for missing fields. | - Campsite<br>- FirestoreCampsiteRepository |
 
-<table>
-<tr><th colspan="2">CampsiteFormViewModel / CampsiteFormFields</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Hold the register/edit form text as typed, including tags and open days (US 02.01.01, 02.01.02, 02.01.03)</li><li>Prefill the form from an existing campsite when editing</li><li>Take the photo picked with the shared image picker; on save, upload a newly picked photo to Storage (<code>ImageFolder.CAMPSITES</code>) and delete the photo it replaces</li><li>Observe the campsite&#x27;s reservations and lock its booked days on the calendar</li><li>Convert the form into a Campsite and show per-field errors from validation</li><li>Save through the repository and report success (with the new ID) or failure</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ImageRepository</li><li>ReservationRepository</li><li>Campsite</li><li>Availability</li><li>ImagePicker</li><li>CampsiteFormScreen</li></ul></td></tr>
-</table>
+### FakeCampsiteRepository
 
-<table>
-<tr><th colspan="2">OwnerCampsiteViewModel</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe one campsite, its active lottery and its reservations for the owner&#x27;s details page (US 02.01.04)</li><li>Expose loading, not-found and loaded states</li><li>Format coordinates, open dates and rating for display</li><li>Provide the booked days so the calendar shows them in red</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>ReservationRepository</li><li>Availability</li><li>OwnerCampsiteScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement campsite persistence in memory.<br>- Provide sample campsites for development and testing.<br>- Assign identifiers to new campsites.<br>- Support editing and deleting campsite records. | - CampsiteRepository<br>- Campsite<br>- TestCampsites |
 
-<table>
-<tr><th colspan="2">CampsiteMap (Map service)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Show a campsite's pin on a map using osmdroid with MapTiler tiles</li><li>Let the owner tap to drop or move the pin in a picker dialog</li><li>Build tile URLs from the MapTiler key and show the required map attribution</li></ul></td><td valign="top"><ul><li>Campsite</li><li>CampsiteFormScreen</li><li>OwnerCampsiteScreen</li><li>MapTiler</li></ul></td></tr>
-</table>
+### AppContainer
 
-<table>
-<tr><th colspan="2">AvailabilityCalendar</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Show a month calendar and let the owner tap days to mark them open or closed</li><li>Move between months</li><li>Show booked days in red and locked; grey out and lock days before today, even if they were marked open</li><li>Show a footer with the month&#x27;s open and booked counts, e.g. &quot;8 open &middot; 2 booked (May 15&ndash;16)&quot;</li><li>Show the open dates read-only on the owner&#x27;s details page</li></ul></td><td valign="top"><ul><li>Availability</li><li>CampsiteFormScreen</li><li>OwnerCampsiteScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide shared repository instances throughout the application.<br>- Select fake or production repository implementations centrally.<br>- Provide access to lottery collaboration repositories.<br>- Provide persistent local CampMatch preferences.<br>- Reduce direct dependency on Firebase from UI components. | - CampsiteRepository<br>- LotteryRepository<br>- LotteryCollaborationRepository<br>- WaitlistRepository<br>- ReservationRepository<br>- UserRepository<br>- PreferencesRepository<br>- LocalPreferencesRepository |
 
-<table>
-<tr><th colspan="2">Campsite screens (Hosting, Form, Owner details)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>HostingScreen</code>: the owner&#x27;s home with three tabs: Campsites (list with search and an Add button), Lotteries, and My Reservations</li><li><code>CampsiteFormScreen</code>: register or edit a campsite (photo, details, open dates, map pin, tags with <code>OwnerAmenitySuggestions</code>, <code>RollingLotteryEnrollmentToggle</code>, rules, cancellation policy)</li><li><code>OwnerCampsiteScreen</code>: show full campsite details with booked days in red, the shareable QR code, Edit, Create lottery and &quot;View booked dates&quot;, and the &quot;now live&quot; dialog after publishing</li><li>Stay stateless: draw the given state and pass user actions up to the ViewModel</li></ul></td><td valign="top"><ul><li>HostingViewModel</li><li>CampsiteFormViewModel</li><li>OwnerCampsiteViewModel</li><li>OwnerReservationsScreen</li><li>BookedDatesScreen</li><li>CampsiteMap</li><li>AvailabilityCalendar</li><li>CampsiteQrCard</li><li>OwnerAmenitySuggestions</li><li>RollingLotteryEnrollmentToggle</li></ul></td></tr>
-</table>
+### HostingViewModel
 
-<table>
-<tr><th colspan="2">BookedDatesViewModel / BookedDatesUiState / BookedDatesScreen</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Let the owner pick one of their campsites and see its booked dates on a month calendar (US 02.06.01)</li><li>Observe the campsite&#x27;s reservations and work out booked and open days for each month</li><li>Summarize the month, e.g. &quot;1 reservation &middot; 2 of 10 open nights booked&quot; (<code>monthSummary</code>)</li><li>Open on the first month with bookings or open days (<code>initialBookedMonth</code>)</li><li>Tap a red day to show who booked it (<code>reservationOn</code>) and open that reservation</li><li>Show an empty state with &quot;Edit availability&quot; when the campsite has no open dates</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ReservationRepository</li><li>UserRepository</li><li>Availability</li><li>CurrentUser</li><li>ReservationDetailsScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe campsites belonging to the current owner.<br>- Observe lotteries created by or shared with the owner.<br>- Filter campsites by name or location.<br>- Identify campsites participating in active lotteries.<br>- Expose reactive hosting state and lottery counts. | - CampsiteRepository<br>- LotteryRepository<br>- CurrentUser<br>- HostingScreen |
 
-<table>
-<tr><th colspan="2">OwnerReservationsViewModel / OwnerReservationsUiState / OwnerReservationsScreen</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>List reservations across the owner&#x27;s campsites, filterable by one campsite or all (US 02.07.01, 02.07.02, 02.07.03)</li><li>Sort each reservation into Active (upcoming ACTIVE), Past (finished stays) or Cancelled (cancelled or rejected) (<code>reservationFilterOf</code>)</li><li>Build each row with guest name, campsite, stay dates, nights, guests and reference (<code>buildOwnerReservationItems</code>, <code>formatStayDates</code>, <code>nightsOf</code>, <code>reservationReference</code>)</li><li>Show a banner after a reservation is rejected</li><li>Open a reservation&#x27;s details when tapped</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>ReservationRepository</li><li>UserRepository</li><li>CurrentUser</li><li>HostingScreen</li><li>ReservationDetailsScreen</li></ul></td></tr>
-</table>
+### CampsiteFormViewModel / CampsiteFormFields
 
-<table>
-<tr><th colspan="2">ReservationDetailsViewModel / ReservationDetailsUiState / ReservationDetailsScreen</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Show one reservation with its guest, campsite, stay dates, party size, total and status</li><li>Let the owner reject an upcoming active reservation after a confirmation dialog (US 02.08.01): set it to <code>REJECTED</code>, which frees its booked days</li><li>Notify the guest of the rejection (<code>rejectionNotice</code>) unless they opted out of notifications</li><li>Report rejecting, done (with a summary for the banner) or failed with Try again; disable Reject for past or already cancelled stays</li><li>Open a chat with the guest (&quot;Message entrant&quot;, US 02.12.01)</li></ul></td><td valign="top"><ul><li>ReservationRepository</li><li>CampsiteRepository</li><li>UserRepository</li><li>NotificationRepository</li><li>Reservation</li><li>ReservationStatus</li><li>MessagingRoutes</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Maintain campsite registration and editing form data.<br>- Prefill fields from existing campsite records.<br>- Manage descriptions, tags and available dates.<br>- Upload selected images and remove replaced images.<br>- Observe reservations and prevent closing booked dates.<br>- Validate campsite data and provide field-specific errors.<br>- Persist validated campsite records.<br>- Report successful saves and failures. | - CampsiteRepository<br>- ImageRepository<br>- ReservationRepository<br>- Campsite<br>- Availability<br>- ImagePicker<br>- CampsiteFormScreen |
 
-<table>
-<tr><th colspan="2">ImageRepository (Interface) / FirebaseImageRepository / FakeImageRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>One shared photo uploader for campsite photos and profile photos (US 02.01.02, 01.08.02)</li><li>Upload a picked photo into a folder (<code>ImageFolder.CAMPSITES</code> or <code>PROFILES</code>) and return its download URL</li><li>Delete a stored photo by URL; ignore URLs that aren&#x27;t in Storage and photos that are already gone</li><li>List every stored photo (<code>listAll</code>) so an admin can browse and remove them (US 03.06.01)</li><li><code>FirebaseImageRepository</code>: use Firebase Storage, signing in anonymously first if needed so Storage rules allow the write</li><li><code>FakeImageRepository</code>: keep photos in memory for tests</li></ul></td><td valign="top"><ul><li>ImageFolder</li><li>StoredImage</li><li>CampsiteFormViewModel</li><li>ProfileViewModel</li><li>AdminRemoval</li><li>Firebase Storage</li><li>FirebaseAuth</li></ul></td></tr>
-</table>
+### OwnerCampsiteViewModel
 
-<table>
-<tr><th colspan="2">ImagePicker (<code>rememberImagePicker</code>)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Open the system photo picker (images only) and hand back the picked photo&#x27;s local URI</li><li>Be reused by the campsite form, Edit profile and Sign up so every photo goes through the same picker and uploader</li></ul></td><td valign="top"><ul><li>CampsiteFormScreen</li><li>EditProfileScreen</li><li>SignUpScreen</li><li>ImageRepository</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe campsite, lottery and reservation information.<br>- Provide the owner's campsite details.<br>- Format location, availability and rating information.<br>- Provide booked dates for read-only calendar display.<br>- Expose loading, not-found and loaded states. | - CampsiteRepository<br>- LotteryRepository<br>- ReservationRepository<br>- Availability<br>- OwnerCampsiteScreen |
+
+### CampsiteMap
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display campsite coordinates on a map using osmdroid and MapTiler.<br>- Allow owners to place or move campsite location pins.<br>- Construct tile URLs and display required attribution. | - Campsite<br>- CampsiteFormScreen<br>- OwnerCampsiteScreen<br>- MapTiler |
+
+### AvailabilityCalendar
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present monthly campsite availability.<br>- Allow owners to mark dates open or closed.<br>- Support navigation between months.<br>- Display booked days in red and prevent their modification.<br>- Disable past dates.<br>- Display available and booked date counts.<br>- Support read-only availability display. | - Availability<br>- CampsiteFormScreen<br>- OwnerCampsiteScreen<br>- BookedDatesScreen |
+
+### Campsite screens (Hosting, Form, Owner details)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present owner campsites and associated lotteries.<br>- Display campsite registration and editing forms.<br>- Provide map location and image selection controls.<br>- Display campsite availability, ratings and details.<br>- Present promotional QR codes.<br>- Provide access to lottery management, booked dates and reservations. | - HostingViewModel<br>- CampsiteFormViewModel<br>- OwnerCampsiteViewModel<br>- CampsiteMap<br>- AvailabilityCalendar<br>- ImagePicker<br>- CampsiteQrCard<br>- BookedDatesScreen<br>- OwnerReservationsScreen |
+
+### BookedDatesViewModel / BookedDatesUiState / BookedDatesScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe campsite reservation information.<br>- Calculate booked dates from active reservations (US 02.06.01).<br>- Distinguish booked, open and unavailable dates.<br>- Present the booked dates calendar.<br>- Support month navigation and loading states. | - CampsiteRepository<br>- ReservationRepository<br>- Reservation<br>- ReservationStatus<br>- Availability<br>- AvailabilityCalendar |
+
+### OwnerReservationsViewModel / OwnerReservationsUiState / OwnerReservationsScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe reservations associated with the owner's campsite.<br>- Categorize reservations into active, past and cancelled groups (US 02.07.01–02.07.03).<br>- Resolve entrant information.<br>- Display reservation summaries and lifecycle statuses.<br>- Navigate to individual reservation details.<br>- Display loading and empty states. | - ReservationRepository<br>- CampsiteRepository<br>- UserRepository<br>- Reservation<br>- ReservationStatus<br>- ReservationDetailsScreen |
+
+### ReservationDetailsViewModel / ReservationDetailsUiState / ReservationDetailsScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve individual reservation and entrant information.<br>- Display stay dates, contact details, party size and booking price.<br>- Display reservation lifecycle status.<br>- Allow owners to reject eligible reservations (US 02.08.01).<br>- Require confirmation before rejection.<br>- Persist reservation status changes.<br>- Support notifying affected entrants.<br>- Provide access to reservation-related communication. | - ReservationRepository<br>- NotificationRepository<br>- UserRepository<br>- CampsiteRepository<br>- Reservation<br>- ReservationStatus<br>- MessageRepository |
+
+### ImageRepository / FirebaseImageRepository / FakeImageRepository
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define image uploading and removal operations.<br>- Store campsite and profile images in Firebase Storage.<br>- Return image URLs for persistence.<br>- Support image replacement and deletion.<br>- Abstract image storage from profile and campsite features.<br>- Provide an in-memory implementation for testing. | - Image<br>- Firebase Storage<br>- CampsiteFormViewModel<br>- ProfileViewModel<br>- AdminRemoval<br>- ImageFolder |
+
+### ImagePicker (rememberImagePicker)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide reusable image selection functionality.<br>- Allow selecting campsite promotional images and profile images.<br>- Preview selected images.<br>- Communicate image selection and removal events to the controlling screen. | - ImageRepository<br>- CampsiteFormViewModel<br>- ProfileViewModel<br>- CampsiteFormScreen<br>- Profile screens |
+
+---
+
+## QR Code and Discovery Feature (UI & Data)
+
+### CampsiteQrCard
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Generate a promotional QR code associated with a campsite (US 02.02.01).<br>- Encode a unique campsite link or identifier.<br>- Present the generated QR code to the owner.<br>- Support sharing or saving the promotional code. | - QRCode<br>- Campsite<br>- OwnerCampsiteScreen |
+
+### QR Code Scanner (Feature)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Scan campsite promotional QR codes (US 01.12.01).<br>- Decode and validate campsite identifiers.<br>- Resolve scanned campsite references.<br>- Navigate to the corresponding campsite details screen.<br>- Handle camera permissions and invalid QR codes. | - QRCode<br>- CampsiteRepository<br>- CampsiteDetailsScreen<br>- BrowseScreen |
+
+### BrowseViewModel / BrowseUiState / BrowseScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe available campsite records.<br>- Maintain campsite search queries and filters.<br>- Filter by campsite name, location, availability and occupancy.<br>- Observe camper preferences.<br>- Calculate personalized CampMatch compatibility scores.<br>- Support campsite ordering using matching information.<br>- Present campsite summary cards.<br>- Provide navigation to campsite details and QR scanning.<br>- Display loading, empty and error states. | - CampsiteRepository<br>- PreferencesRepository<br>- CampsiteMatcher<br>- Campsite<br>- CampsiteSummaryCard<br>- CampsiteDetailsScreen<br>- CampMatchBanner |
+
+### CampsiteDetailsScreen / CampsiteSummaryCard
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display campsite names, images, locations, ratings and pricing.<br>- Present detailed descriptions, rules, availability and amenities.<br>- Display CampMatch compatibility information.<br>- Display lottery registration and participation controls.<br>- Present campsite ratings and reviews.<br>- Provide access to lottery participation and campsite details. | - Campsite<br>- Lottery<br>- WaitlistViewModel<br>- JoinLotterySection<br>- RulesAgreementSection<br>- RatingSection<br>- MatchScoreBadge<br>- RollingLotteryBadge |
+
+---
+
+## Messaging Feature (UI & Data)
+
+### MessageRepository / FirestoreMessageRepository
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define operations for sending reservation-related messages.<br>- Persist sender, recipient, reservation, message content and timestamp.<br>- Retrieve reservation conversation histories.<br>- Provide message records for authorized reservation participants.<br>- Provide message records for administrative logs. | - Message<br>- User<br>- Reservation<br>- Firebase Firestore |
+
+### Reservation Messaging (Feature)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Allow campsite owners to message entrants regarding reservations (US 02.12.01).<br>- Allow entrants to message campsite owners regarding reservations (US 01.14.01).<br>- Resolve participant names and reservation information.<br>- Maintain message composition state.<br>- Validate message content.<br>- Display conversation histories.<br>- Submit messages through the repository.<br>- Present loading and error states. | - MessageRepository<br>- ReservationRepository<br>- UserRepository<br>- CurrentUser<br>- Message<br>- Reservation |
+
+### MessagingRoutes (Navigation)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define navigation destinations for reservation-related conversations.<br>- Provide route arguments identifying reservations and participants.<br>- Connect reservation details and messaging screens. | - Reservation<br>- Message<br>- ReservationList<br>- ReservationDetailsScreen<br>- Messaging screens |
+
+### Admin Message Logs (Feature)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide administrators access to reservation-related message logs (US 03.12.01).<br>- Display sender, recipient, reservation, content and sending timestamp.<br>- Present read-only message information.<br>- Prevent modification of conversation contents through the administrative log. | - MessageRepository<br>- UserRepository<br>- ReservationRepository<br>- Message<br>- AdminRole |
 
 ---
 
 ## Identity, Profile & Roles Feature (UI & Data)
 
-<table>
-<tr><th colspan="2">CurrentUser</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know which user the whole app is acting as, and give every screen that user's device id</li><li>Establish the identity through a <code>DeviceIdProvider</code> on launch (US 01.09.01)</li><li>Delete the identity and end the session after a profile is deleted (US 01.08.01)</li><li>Run the app as one of the sample users so every role can be tested without changing code</li></ul></td><td valign="top"><ul><li>DeviceIdProvider</li><li>TestUsers</li><li>IdentityViewModel</li><li>ProfileViewModel</li></ul></td></tr>
-</table>
+### CurrentUser
 
-<table>
-<tr><th colspan="2">DeviceIdProvider (Interface) / FixedDeviceIdProvider / FirebaseDeviceIdProvider</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define where the device identity comes from: read it, make sure one exists, and delete it</li><li><code>FixedDeviceIdProvider</code>: return one fixed id, used for sample users and tests</li><li><code>FirebaseDeviceIdProvider</code>: sign in anonymously with Firebase so the device gets a unique id with no username or password; used in release builds and for "This device" in testing</li><li>Make sure sample sessions are also signed in to Firebase (<code>ensureFirebaseSession</code>), so security rules see a signed-in user</li><li>Mask the id for display, e.g. <code>QD-••••-7A2F</code>; the last four characters match the Firebase user id</li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>FirebaseAuth</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide the current user's device identity.<br>- Identify the active user throughout the application.<br>- Allow repositories and ViewModels to access the same user identity. | - DeviceIdProvider<br>- UserRepository<br>- IdentityViewModel<br>- ProfileViewModel |
 
-<table>
-<tr><th colspan="2">UserRepository (Interface)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe all profiles, or one profile by device id</li><li>Get and save a profile (sign up)</li><li>Update only name, email and phone, never roles (US 01.07.03)</li><li>Update the profile photo (US 01.08.02) and the notification opt-out (US 01.10.01)</li><li>Change the active mode, only to a role the user holds, and add OWNER with "Become a host" (US 03.11.01)</li><li>Delete a profile, by the user (US 01.08.01) or by an admin (US 03.02.01)</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>FakeUserRepository</li><li>FirestoreUserRepository</li></ul></td></tr>
-</table>
+### DeviceIdProvider / FixedDeviceIdProvider / FirebaseDeviceIdProvider
 
-<table>
-<tr><th colspan="2">FirestoreUserRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>UserRepository</code> with the Firestore <code>users</code> collection, one document per device id</li><li>Stream profiles in real time and remove listeners when the flow is cancelled</li><li>Write only the changed fields, so roles are never overwritten by a profile edit</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>User</li><li>Collections</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Abstract device identity retrieval.<br>- Obtain identity through Firebase anonymous authentication.<br>- Provide a fixed identity for tests and previews.<br>- Support returning device recognition without username or password authentication. | - CurrentUser<br>- Firebase Authentication<br>- IdentityViewModel |
 
-<table>
-<tr><th colspan="2">FakeUserRepository / TestUsers</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Implement <code>UserRepository</code> in memory so the app and tests run without a server</li><li>Start from sample users: Priya Sharma (Camper), Alex Rivera (Second Camper, <code>TestUsers.ENTRANT_2_ID</code>), Daniel Whitehorse (Owner and Camper), Morgan Lee (Admin, Owner and Camper)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>User</li><li>AppContainer</li></ul></td></tr>
-</table>
+### UserRepository (Interface)
 
-<table>
-<tr><th colspan="2">IdentityViewModel / IdentityGate</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Establish the device identity before the app is shown, with retry on failure (US 01.09.01)</li><li>New device, or a profile without name and email: show Sign up and keep the campsites hidden until it is done</li><li>Right after signing up: show "You&#x27;re signed in" once, with the Firebase anonymous sign-in and device id</li><li>Recognised device: show Welcome Back, then open the app</li><li>Restart the app as the new user when the identity changes (e.g. after deleting the profile)</li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>ProfileViewModel</li><li>Profile screens</li><li>SignUpScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve and observe user profiles.<br>- Create, update and delete profiles.<br>- Support contact information updates.<br>- Support profile image updates.<br>- Support notification preference changes.<br>- Preserve assigned roles during profile edits.<br>- Change the active mode to an assigned role. | - User<br>- Role<br>- FakeUserRepository<br>- FirestoreUserRepository<br>- ProfileViewModel |
 
-<table>
-<tr><th colspan="2">ProfileUiState (Sealed State Hierarchy)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Represent the screen state: <code>Loading</code>, <code>NoProfile</code> (no profile, or not signed up yet), <code>Loaded</code>, <code>Deleted</code>, <code>Error</code></li><li>Hold the form and validate it: name and email required, valid email, phone empty or 7 to 15 digits</li><li>Build the profile saved at sign up; an unfinished profile keeps its roles (<code>signUpProfile</code>)</li><li>Track saving, deleting, photo changes and mode switching</li><li>Work out which modes a user may switch to, and whether to offer "Become a host"</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>ProfileViewModel</li></ul></td></tr>
-</table>
+### FirestoreUserRepository
 
-<table>
-<tr><th colspan="2">ProfileViewModel</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load the current user&#x27;s profile and expose <code>ProfileUiState</code></li><li>Sign up: validate the form, upload the optional photo, and save the profile under the device id (US 01.09.01)</li><li>Validate and save edits to name, email and phone (US 01.07.03)</li><li>Add, change or remove the profile photo (US 01.08.02)</li><li>Turn notifications on or off (US 01.10.01)</li><li>Delete the profile after confirmation: remove waitlist entries and reservations, then the profile and photo, then the identity (US 01.08.01)</li><li>Switch the active mode, or become a host (US 03.11.01)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>ReservationRepository</li><li>ImageRepository</li><li>CurrentUser</li><li>ProfileUiState</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Implement profile persistence using the Firestore `users` collection.<br>- Identify user documents through their device identities.<br>- Stream live user profile information.<br>- Persist contact details, profile image URLs and notification preferences.<br>- Preserve unrelated fields during updates.<br>- Support profile deletion and active mode changes. | - UserRepository<br>- User<br>- Role<br>- Collections<br>- Firebase Firestore |
 
-<table>
-<tr><th colspan="2">Profile screens (Sign up, Signed in, Welcome Back, Device profile, Profile, Profile deleted)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Sign up: optional photo, name, email and optional phone; the button stays disabled until name and email are filled (US 01.09.01)</li><li>Signed in: confirm the profile is saved, with the Firebase anonymous sign-in and device id</li><li>Welcome Back: show the photo and name, the "Recognized on this device" badge and the device id as a small chip</li><li>Device profile: explain no password is needed, link to Profile and App policy, and show the sample user switcher in testing builds</li><li>Profile: edit name, email, phone and photo, turn notifications on or off, save, and delete with a confirmation dialog (US 01.07.03, 01.08.01, 01.08.02, 01.10.01)</li><li>Profile deleted: start over at Sign up</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>ModePill</li><li>NotificationSetting</li><li>CurrentUser</li></ul></td></tr>
-</table>
+### FakeUserRepository / TestUsers
 
-<table>
-<tr><th colspan="2">ModePill / ChooseModeScreen ("Use Quadle as")</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Show the current mode as a coloured pill (Admin, Owner or Camper)</li><li>Open a sheet listing only the roles the user holds, mark the current one, and switch with "Switch to …" (US 03.11.01)</li><li>After switching, open that mode's home screen</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>Role</li><li>TrailsApp navigation</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide an in-memory implementation of user profile storage.<br>- Supply representative entrant, owner and administrator profiles.<br>- Simulate profile registration, editing, deletion and role switching.<br>- Support development and automated tests. | - UserRepository<br>- User<br>- Role<br>- CurrentUser |
 
-<table>
-<tr><th colspan="2">NotificationSetting (NotificationSettingRow / NotificationSettingContent)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Show the "Notifications" switch in Settings, on when the user receives notifications (US 01.10.01)</li><li>Move the switch only after the change is saved, and show an error if saving fails</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>SettingsScreen</li></ul></td></tr>
-</table>
+### IdentityViewModel / IdentityGate
 
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Resolve the current device identity.<br>- Determine whether an existing profile is registered.<br>- Recognize returning users.<br>- Direct users to profile registration or the application shell.<br>- Prevent incomplete profiles from accessing registered-user functionality. | - CurrentUser<br>- DeviceIdProvider<br>- UserRepository<br>- User<br>- TrailsApp |
+
+### ProfileUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Represent loading, missing profile, loaded, deleted and error states.<br>- Maintain editable contact fields and validation information.<br>- Maintain profile image selection state.<br>- Represent notification preferences.<br>- Track profile saving, deletion and role switching. | - User<br>- Role<br>- ProfileViewModel<br>- ImagePicker |
+
+### ProfileViewModel
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe the current user profile.<br>- Validate and save contact information.<br>- Support profile image addition, replacement and removal (US 01.08.02).<br>- Coordinate image uploads and profile image reference updates.<br>- Support notification opt-out preferences (US 01.10.01).<br>- Coordinate profile deletion and associated waitlist cleanup.<br>- Allow switching between assigned roles.<br>- Expose reactive profile and operation states. | - UserRepository<br>- LotteryRepository<br>- WaitlistRepository<br>- ImageRepository<br>- CurrentUser<br>- ProfileUiState |
+
+### Profile screens
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present sign-up, signed-in and returning device screens.<br>- Display and edit profile contact information.<br>- Allow adding, replacing and removing profile images.<br>- Present notification preference controls.<br>- Confirm profile deletion.<br>- Provide access to mode switching and application guidelines.<br>- Present successful profile deletion information. | - ProfileViewModel<br>- ProfileUiState<br>- CurrentUser<br>- ImagePicker<br>- ModePill |
+
+### ModePill / ChooseModeScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display the current active role.<br>- Present roles assigned to the current user.<br>- Allow switching between camper, owner and administrator modes.<br>- Preserve the same profile and identity while switching roles. | - User<br>- Role<br>- ProfileViewModel<br>- CurrentUser<br>- TrailsApp |
+
+### NotificationSetting / NotificationSettingRow / NotificationSettingContent
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display the current notification preference.<br>- Allow the user to opt out of notifications.<br>- Communicate preference changes to profile management.<br>- Persist the updated preference through the user repository. | - User<br>- ProfileViewModel<br>- UserRepository<br>- NotificationRepository |
 
 ---
 
 ## Admin Moderation Feature (UI & Data)
 
-<table>
-<tr><th colspan="2">AdminRemoval</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Work out what removing a campsite would delete (<code>campsiteImpact</code>): the lotteries that only cover this campsite, their waitlist entries, and the campsite's ratings</li><li>Remove a campsite (<code>removeCampsite</code>, US 03.01.01): delete every lottery that only covers it together with its waitlist entries, take it out of joint lotteries shared with other campsites (without the owner's locked-settings check), delete its ratings, then delete the campsite</li><li>Work out what removing a profile would delete (<code>profileImpact</code>): the user's campsites and lottery entries</li><li>Remove a profile (<code>removeProfile</code>, US 03.02.01): remove the user's campsites, delete their waitlist entries in every lottery, then delete the user</li><li>Remove an owner who violates app policy (<code>removeOwner</code>, US 03.07.01): remove their profile, then mark their open reports as owner removed; or dismiss the reports (<code>dismissReports</code>) when no violation is found</li><li>Remove a rating that violates app policy (<code>removeRating</code>, US 03.09.01) and recalculate the campsite's average and count</li><li>Remove only the written review of a rating (<code>removeReview</code>, US 03.10.01): keep the score, clear the text and mark it <code>reviewRemoved</code></li><li>Remove an image that violates app policy (<code>removeImage</code>, US 03.03.01): clear it from every campsite and profile using it, delete the file from Storage, and send each affected owner or user one <code>IMAGE_REMOVED</code> notification unless they opted out</li><li>Refuse to remove a missing campsite, user, rating or image, and stop an admin from removing their own profile</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>UserRepository</li><li>RatingRepository</li><li>ReportRepository</li><li>ImageRepository</li><li>NotificationRepository</li><li>Campsite</li><li>Lottery</li><li>WaitlistEntry</li><li>User</li><li>Rating</li><li>Report</li></ul></td></tr>
-</table>
+### AdminRemoval
 
-<table>
-<tr><th colspan="2">AdminHomeViewModel / AdminHomeUiState</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe the current admin, all campsites, users, reports, notifications and stored images</li><li>Build the greeting for the time of day ("Good morning / afternoon / evening, &lt;first name&gt;") with <code>greeting(hour)</code></li><li>Provide live counts for the Campsites, Profiles and Images tiles (<code>buildAdminHomeState</code>)</li><li>Provide the Needs review card: the number of open reports and how old the oldest one is (US 03.07.01)</li><li>Provide the Notification logs card with the number of notifications sent this week (US 03.08.01)</li><li>Show the mode pill so the admin can switch to camper or owner mode (US 03.11.01)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>CampsiteRepository</li><li>ReportRepository</li><li>NotificationRepository</li><li>ImageRepository</li><li>CurrentUser</li><li>ModePill</li><li>AdminHomeScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Coordinate administrator removal of campsites, profiles and owners.<br>- Remove associated campsite, lottery, waitlist and reservation records as required by the moderation workflow.<br>- Remove inappropriate uploaded images and clear associated references.<br>- Support notification of affected image uploaders.<br>- Remove written reviews independently of numerical ratings.<br>- Coordinate campsite rating aggregate updates after moderation.<br>- Provide successful removal or failure outcomes. | - CampsiteRepository<br>- LotteryRepository<br>- WaitlistRepository<br>- ReservationRepository<br>- UserRepository<br>- ImageRepository<br>- RatingRepository<br>- NotificationRepository<br>- ReportRepository |
 
-<table>
-<tr><th colspan="2">AdminCampsitesViewModel / AdminCampsitesUiState</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe every campsite and every user (US 03.04.01)</li><li>Pair each campsite with its owner's name, and filter the list by a search on campsite name, location or owner</li><li>Provide the list subtitle and count line (<code>buildAdminCampsitesState</code>, <code>adminCampsiteSubtitle</code>, <code>adminCampsiteCountLine</code>)</li><li>Keep the current search text</li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>Campsite</li><li>User</li><li>AdminCampsitesScreen</li></ul></td></tr>
-</table>
+### AdminHomeViewModel / AdminHomeUiState
 
-<table>
-<tr><th colspan="2">AdminCampsiteViewModel / AdminCampsiteUiState / AdminRatingsUiState</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load one campsite by id and report Loading, NotFound or Loaded</li><li>Provide the owner's name, rating label and the lottery, entry and rating counts that removal would delete</li><li>Build the "Remove campsite?" message with correct plurals (<code>removeCampsiteMessage</code>)</li><li>List the campsite's ratings and reviews with each reviewer's name (<code>buildAdminRatingItems</code>, US 03.09.01, US 03.10.01)</li><li>Build the "Remove rating?" and "Remove review?" messages (<code>removeRatingMessage</code>, <code>removeReviewMessage</code>)</li><li>Track the removal state (confirming, removing, error) for the campsite, a rating or a review, and run each removal through <code>AdminRemoval</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>RatingRepository</li><li>AdminCampsiteScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide administrative dashboard information.<br>- Present moderation categories and relevant counts.<br>- Observe administrative data.<br>- Expose loading and error states. | - CampsiteRepository<br>- UserRepository<br>- ReportRepository<br>- AdminRole |
+
+### AdminCampsitesViewModel / AdminCampsitesUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe all campsite records.<br>- Provide campsite browsing and filtering.<br>- Resolve owner and campsite summary information.<br>- Expose campsite list and loading states. | - CampsiteRepository<br>- UserRepository<br>- Campsite<br>- AdminCampsiteViewModel |
+
+### AdminCampsiteViewModel / AdminCampsiteUiState / AdminRatingsUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve campsite and owner details.<br>- Display campsite information and associated ratings.<br>- Coordinate campsite removal.<br>- Support moderation of numerical ratings and written reviews.<br>- Update rating aggregates when necessary.<br>- Expose confirmation, removal and error states. | - CampsiteRepository<br>- UserRepository<br>- RatingRepository<br>- RatingLogic<br>- AdminRemoval<br>- Campsite<br>- Rating |
+
+### AdminProfilesViewModel / AdminProfilesUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve user profiles for administrative browsing.<br>- Display profile names, roles and contact information.<br>- Support filtering and selecting profiles.<br>- Expose loading and empty states. | - UserRepository<br>- User<br>- Role<br>- AdminProfileViewModel |
+
+### AdminProfileViewModel / AdminProfileUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve the selected user profile.<br>- Display profile information and assigned roles.<br>- Coordinate administrator profile removal.<br>- Provide confirmation and operation feedback. | - UserRepository<br>- User<br>- AdminRemoval<br>- Role |
+
+### Admin screens / AdminRemoveDialog
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present administrative navigation and moderation categories.<br>- Display campsite and user profile lists and details.<br>- Present moderation actions.<br>- Require confirmation before destructive removal operations.<br>- Present successful removal and error feedback. | - AdminHomeViewModel<br>- AdminCampsitesViewModel<br>- AdminCampsiteViewModel<br>- AdminProfilesViewModel<br>- AdminProfileViewModel<br>- AdminRemoval<br>- AdminRoutes |
+
+---
+
+## Policy Review Feature (UI & Data)
+
+### ReportStatus (Enum)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define the lifecycle of owner policy reports.<br>- Distinguish open, dismissed and resolved reports.<br>- Provide consistent report status information for administrative screens. | - Report<br>- ReportRepository<br>- PolicyReviewViewModel |
+
+### ReportRepository / FirestoreReportRepository / FakeReportRepository
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve and observe owner policy reports.<br>- Retrieve individual report details.<br>- Persist report lifecycle changes.<br>- Support dismissing or resolving reports.<br>- Provide Firestore and in-memory implementations. | - Report<br>- ReportStatus<br>- Firebase Firestore<br>- ReportsViewModel<br>- PolicyReviewViewModel |
+
+### ReportsViewModel / ReportsUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe available policy reports.<br>- Present report summaries and status information.<br>- Provide report selection and filtering.<br>- Expose loading, empty and error states. | - ReportRepository<br>- Report<br>- ReportStatus<br>- ReportsScreen |
+
+### PolicyReviewViewModel / PolicyReviewUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve the selected report and associated owner and campsite information.<br>- Present evidence and the application policy allegedly violated.<br>- Allow administrators to dismiss reports.<br>- Coordinate removal of owners who violate policy (US 03.07.01).<br>- Persist report resolution and expose operation feedback. | - ReportRepository<br>- UserRepository<br>- CampsiteRepository<br>- Report<br>- ReportStatus<br>- AdminRemoval<br>- PolicyReviewScreen |
+
+### ReportsScreen / PolicyReviewScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display available policy reports.<br>- Present report details and evidence.<br>- Display owner and campsite information.<br>- Present dismissal and owner removal controls.<br>- Confirm destructive moderation actions.<br>- Display successful operation and error feedback. | - ReportsViewModel<br>- PolicyReviewViewModel<br>- AdminRemoveDialog<br>- Report<br>- AdminRoutes |
+
+---
+
+## Image Moderation Feature (UI & Data)
+
+### AdminImagesViewModel / AdminImagesUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve uploaded campsite and profile image information.<br>- Associate images with their respective owners and profiles.<br>- Provide image browsing and filtering.<br>- Expose loading, loaded and empty states. | - CampsiteRepository<br>- UserRepository<br>- ImageRepository<br>- Image<br>- AdminImagesScreen |
+
+### AdminImageViewModel / AdminImageUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve the selected image and associated uploader information.<br>- Display image metadata.<br>- Coordinate image removal through `AdminRemoval`.<br>- Clear associated image references.<br>- Support notifying the uploader of image removal.<br>- Expose operation success and failure states. | - ImageRepository<br>- CampsiteRepository<br>- UserRepository<br>- NotificationRepository<br>- AdminRemoval<br>- AdminImageScreen |
+
+### AdminImagesScreen / AdminImageScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present uploaded campsite and profile images.<br>- Allow administrators to inspect individual images.<br>- Display uploader information.<br>- Provide image removal controls.<br>- Require confirmation before removal.<br>- Display removal outcomes. | - AdminImagesViewModel<br>- AdminImageViewModel<br>- AdminRemoveDialog<br>- Image<br>- AdminRoutes |
+
+---
+
+## Notification Logs Feature (UI)
+
+### NotificationLogViewModel / NotificationLogUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe notifications across all users.<br>- Resolve notification recipient information.<br>- Provide notification type, content and timestamp information.<br>- Expose read-only administrative notification log state.<br>- Handle loading and retrieval errors. | - NotificationRepository<br>- UserRepository<br>- Notification<br>- NotificationType<br>- NotificationLogScreen |
+
+### NotificationLogScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display application-wide notification history.<br>- Present recipients, notification types, subjects, content and timestamps.<br>- Allow administrators to inspect notification records.<br>- Provide read-only log information. | - NotificationLogViewModel<br>- NotificationLogUiState<br>- Notification<br>- AdminRoutes<br>- TrailsTopBar |
+
+---
+
+## Ratings Feature (UI & Data)
+
+### RatingRepository / FirestoreRatingRepository / FakeRatingRepository
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Retrieve and observe ratings associated with campsites.<br>- Retrieve individual user ratings.<br>- Persist new and edited numerical ratings and written reviews.<br>- Support removal of ratings and written reviews.<br>- Provide Firestore and in-memory implementations. | - Rating<br>- Campsite<br>- User<br>- RatingLogic<br>- RatingSubmitter<br>- AdminRemoval |
+
+### RatingLogic / RatingStats
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Validate numerical rating values.<br>- Determine rating eligibility.<br>- Prevent campsite owners from rating their own campsites.<br>- Calculate average rating and total rating count.<br>- Provide updated aggregate statistics after rating changes. | - Rating<br>- Campsite<br>- User<br>- RatingRepository<br>- RatingSubmitter |
+
+### RatingSubmitter
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Coordinate submission and editing of campsite ratings.<br>- Validate rating eligibility and numerical score.<br>- Persist the user's rating and optional written review.<br>- Recalculate campsite rating aggregates.<br>- Persist updated average rating and rating count. | - RatingRepository<br>- CampsiteRepository<br>- RatingLogic<br>- Rating<br>- Campsite<br>- CurrentUser |
+
+### RatingSectionViewModel / RatingSectionUiState
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Observe campsite ratings and written reviews.<br>- Resolve the current user's rating.<br>- Maintain rating form values and selected stars.<br>- Submit new or modified ratings through `RatingSubmitter`.<br>- Provide eligibility, loading and error states. | - RatingRepository<br>- RatingSubmitter<br>- RatingLogic<br>- CurrentUser<br>- RatingSection |
+
+### RatingSection (Component)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display campsite average rating and rating count.<br>- Present user ratings and written reviews.<br>- Provide star selection and optional written review input.<br>- Support editing the current user's rating.<br>- Respect administrator removal of written reviews.<br>- Display submission and validation feedback. | - RatingSectionViewModel<br>- RatingSectionUiState<br>- Rating<br>- Campsite |
+
+---
+
+## App Policy Feature (UI)
+
+### PolicyCard / PolicyContent
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Represent application policy and guideline content.<br>- Present expectations for campers and campsite owners.<br>- Provide policy information relevant to administrative report review. | - PolicyScreen<br>- GuidelinesScreen<br>- Report<br>- AdminRole |
+
+### PolicyScreen / GuidelinesScreen
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Display application policies and community guidelines.<br>- Present acceptable behaviour and campsite owner obligations.<br>- Provide navigation from settings and profile management. | - PolicyCard<br>- PolicyContent<br>- Profile screens<br>- TrailsTopBar |
+
+---
+
+## App Shell & Navigation
+
+### TrailsApp
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Serve as the main application composable.<br>- Initialize application navigation and identity management.<br>- Present the appropriate application shell for the current role.<br>- Coordinate navigation between camper, owner and administrative features.<br>- Preserve the current profile while switching roles. | - IdentityGate<br>- CurrentUser<br>- User<br>- Role<br>- AppContainer<br>- BottomBar<br>- Navigation routes |
+
+### BottomNavTab / BottomBar
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define available bottom navigation destinations.<br>- Display role-appropriate navigation tabs.<br>- Reflect the currently selected destination.<br>- Navigate between discovery, hosting, reservations, notifications and profile features as applicable. | - TrailsApp<br>- Role<br>- ShellRoutes<br>- CurrentUser |
+
+### TrailsTopBar
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide consistent screen headings and navigation controls.<br>- Display back navigation and optional screen actions.<br>- Reuse common top bar styling throughout the application. | - TrailsApp<br>- Feature screens<br>- Navigation routes |
+
+### Navigation Routes (AdminRoutes, ShellRoutes and feature navigation graphs)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define navigation routes and destination arguments.<br>- Register feature-specific composable destinations.<br>- Provide argument-safe route builders.<br>- Connect lottery sharing, reservations, messaging, discovery, profile and moderation features.<br>- Coordinate navigation according to the user's active role. | - TrailsApp<br>- WaitlistRoutes<br>- LotteryRoutes<br>- OwnerNotifyRoutes<br>- MessagingRoutes<br>- CampMatchNavigation<br>- AdminRoutes<br>- ShellRoutes |
+
+### Shell screens (Settings, Notifications, Messages)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide access to application settings and profile controls.<br>- Present notifications belonging to the current user.<br>- Provide access to reservation-related messaging.<br>- Connect feature screens with the application shell.<br>- Present appropriate empty states when no records exist. | - ProfileViewModel<br>- NotificationsTabViewModel<br>- NotificationList<br>- MessageRepository<br>- CurrentUser<br>- ShellRoutes<br>- TrailsTopBar |
 
 ---
 
 ## Wow Factor Features (CampMatch & Rolling Lottery)
 
-<table>
-<tr><th colspan="2">CamperPreferences</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Hold the camper&#x27;s CampMatch discovery criteria: <code>preferredTags</code>, optional <code>maxPricePerNight</code>, optional <code>minOccupancy</code>, <code>prioritizeHighWinOdds</code>, and optional <code>minRating</code></li><li>Report whether any preference is active via <code>isConfigured</code> so badges and sorting only appear once the user sets preferences</li></ul></td><td valign="top"><ul><li>CampsiteMatcher</li><li>PreferencesRepository</li><li>CampMatchViewModel</li><li>BrowseViewModel</li></ul></td></tr>
-</table>
+### CamperPreferences
 
-<table>
-<tr><th colspan="2">CamperTagOption / CamperTagRegistry / TagCategory</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define the canonical catalog of campsite amenity, scenery, activity, and camping-style tags (including <code>Rolling Lottery</code>) grouped by <code>TagCategory</code></li><li>Provide <code>CamperTagRegistry.options</code> and case-insensitive prefix/substring lookup via <code>search(query)</code></li><li>Keep owner tag selection and camper preference filtering aligned on consistent tag strings</li></ul></td><td valign="top"><ul><li>CamperPreferences</li><li>CampMatchViewModel</li><li>CampMatchScreen</li><li>BrowseScreen</li><li>OwnerAmenitySuggestions</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Store the camper's personalized campsite preferences.<br>- Maintain selected preferred campsite characteristics and standardized tags.<br>- Provide preferences used for campsite compatibility scoring.<br>- Determine whether the camper has configured matching preferences. | - CamperTagRegistry<br>- PreferencesRepository<br>- CampsiteMatcher<br>- CampMatchViewModel |
 
-<table>
-<tr><th colspan="2">LotteryContext / MatchResult / MatchScoreBreakdown</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>LotteryContext</code>: encapsulate active lottery winner count, current waitlist size, and capacity to compute <code>estimatedWinProbability</code></li><li><code>MatchScoreBreakdown</code>: hold weighted component scores (<code>tagScore</code>, <code>oddsScore</code>, <code>budgetScore</code>, <code>ratingScore</code>)</li><li><code>MatchResult</code>: pair a <code>campsiteId</code> with its overall <code>matchPercentage</code> (0&ndash;100), readable <code>matchHighlights</code>, and <code>breakdown</code></li></ul></td><td valign="top"><ul><li>CampsiteMatcher</li><li>Lottery</li><li>CampMatchItem</li><li>MatchScoreBadge</li></ul></td></tr>
-</table>
+### CamperTagOption / CamperTagRegistry / TagCategory
 
-<table>
-<tr><th colspan="2">CampsiteMatcher</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Compute compatibility scores in pure Kotlin via weighted criteria: tags/amenities (40%), lottery win odds (25%), nightly budget fit (20%), and star rating quality (15%), applying a party-size occupancy penalty when <code>maxOccupancy &lt; minOccupancy</code></li><li>Score an individual campsite (<code>calculateMatch</code>) or sort all campsites descending by match percentage (<code>rankCampsites</code>)</li><li>Generate human-readable highlight reasons (matching amenities, win odds, budget fit, capacity) and support case-insensitive tag comparison (<code>matchesTag</code>)</li></ul></td><td valign="top"><ul><li>Campsite</li><li>CamperPreferences</li><li>LotteryContext</li><li>MatchResult</li><li>MatchScoreBreakdown</li><li>BrowseUiState</li><li>SelectCampsiteViewModel</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define standardized campsite preference tags.<br>- Organize tags into logical categories.<br>- Provide consistent tag identifiers for campers and campsite owners.<br>- Supply selectable preference and campsite amenity options. | - CamperPreferences<br>- Campsite<br>- CampsiteMatcher<br>- OwnerAmenitySuggestions<br>- CampMatchScreen |
 
-<table>
-<tr><th colspan="2">PreferencesRepository (Interface) / LocalPreferencesRepository / InMemoryPreferencesRepository</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Provide a reactive stream (<code>observePreferences</code>), synchronous snapshot (<code>getPreferences</code>), and persistence (<code>savePreferences</code>) for <code>CamperPreferences</code></li><li><code>LocalPreferencesRepository</code>: persist camper preferences across app restarts using Android <code>SharedPreferences</code></li><li><code>InMemoryPreferencesRepository</code>: store preferences in a <code>MutableStateFlow</code> for JVM unit tests and Compose previews</li></ul></td><td valign="top"><ul><li>CamperPreferences</li><li>AppContainer</li><li>CampMatchViewModel</li><li>BrowseViewModel</li><li>SelectCampsiteViewModel</li></ul></td></tr>
-</table>
+### LotteryContext / MatchResult / MatchScoreBreakdown
 
-<table>
-<tr><th colspan="2">CampMatchViewModel / CampMatchUiState / CampMatchItem</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe campsites, lotteries, active waitlist sizes, and persisted <code>CamperPreferences</code> in real time to build <code>LotteryContext</code> per active lottery</li><li>Manage amenity tag search queries (<code>CamperTagRegistry.search</code>), preference toggles, budget limits, and high-win-odds weighting</li><li>Rank campsites through <code>CampsiteMatcher.rankCampsites</code> and persist updated preferences through <code>PreferencesRepository</code></li></ul></td><td valign="top"><ul><li>CampsiteRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>PreferencesRepository</li><li>CampsiteMatcher</li><li>CampMatchScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Represent lottery-related information used during campsite matching.<br>- Store computed campsite compatibility results.<br>- Provide score breakdowns and explanations.<br>- Support presenting personalized campsite comparisons. | - Lottery<br>- Campsite<br>- CamperPreferences<br>- CampsiteMatcher<br>- CampMatchItem |
 
-<table>
-<tr><th colspan="2">CampMatchScreen / CampMatchNavigation</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Register the <code>camp_match</code> Compose navigation route (<code>CAMP_MATCH_ROUTE</code>, <code>campMatchDestination</code>)</li><li>Render searchable amenity chips grouped by <code>TagCategory</code>, budget/win-odds controls, and ranked <code>CampMatchItem</code> cards with <code>MatchScoreBadge</code> and highlight reasons</li><li>Route entrant taps to campsite details or lottery waitlist enrollment</li></ul></td><td valign="top"><ul><li>CampMatchViewModel</li><li>CampMatchNavigation</li><li>MatchScoreBadge</li><li>CamperTagRegistry</li><li>TrailsApp</li></ul></td></tr>
-</table>
+### CampsiteMatcher
 
-<table>
-<tr><th colspan="2">CampMatchBanner / MatchScoreBadge / OwnerAmenitySuggestions</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>CampMatchBanner</code>: reusable entry banner linking to the CampMatch preference matcher</li><li><code>MatchScoreBadge</code>: colour-coded pill displaying <code>CampMatch XX</code> (green &ge; 70, amber &ge; 40, muted &lt; 40) on Home, CampMatch, and multi-site selection cards</li><li><code>OwnerAmenitySuggestions</code>: one-tap suggested tag chips on <code>CampsiteFormScreen</code> filtering out tags already present on the listing</li></ul></td><td valign="top"><ul><li>CampsiteMatcher</li><li>CamperTagRegistry</li><li>BrowseScreen</li><li>CampsiteSummaryCard</li><li>SelectCampsiteScreen</li><li>CampsiteFormScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Calculate personalized campsite compatibility through `calculateMatch`.<br>- Compare camper preferences with campsite characteristics and tags.<br>- Incorporate relevant lottery context into matching calculations.<br>- Return compatibility scores and explanatory breakdowns.<br>- Provide consistent scoring across discovery and booking screens. | - Campsite<br>- CamperPreferences<br>- CamperTagRegistry<br>- LotteryContext<br>- MatchResult<br>- MatchScoreBreakdown |
 
-<table>
-<tr><th colspan="2">Home CampMatch Integration (BrowseViewModel / BrowseUiState / BrowseScreen / CampsiteSummaryCard / CampsiteDetailsScreen)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>BrowseViewModel</code> / <code>BrowseUiState</code>: observe <code>PreferencesRepository</code>, compute <code>matchScores</code> via <code>applyCampMatchOrdering</code>, persist preference sheet changes, and toggle CampMatch score sorting on the Home screen</li><li><code>BrowseScreen</code>: render CampMatch quick-preference filter controls and sort-by-match pill alongside search and filters</li><li><code>CampsiteSummaryCard</code>: display <code>MatchScoreBadge</code> above the nightly rate when preferences are configured</li><li><code>CampsiteDetailsScreen</code>: display <code>RollingLotteryBadge</code> with the formatted rolling cutoff date (<code>Draws run until ...</code>) when the campsite has an active rolling lottery</li></ul></td><td valign="top"><ul><li>PreferencesRepository</li><li>CampsiteMatcher</li><li>CamperTagRegistry</li><li>MatchScoreBadge</li><li>RollingLotteryBadge</li><li>AppContainer</li></ul></td></tr>
-</table>
+### PreferencesRepository / LocalPreferencesRepository / InMemoryPreferencesRepository
 
-<table>
-<tr><th colspan="2">RollingLotteryEnrollmentToggle / RollingLotteryBadge / RollingLotteryConstants</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li><code>RollingLotteryConstants</code> / <code>isRollingLottery</code>: standardize the <code>&quot;Rolling Lottery&quot;</code> campsite tag and test tags, and detect enrollment case-insensitively</li><li><code>RollingLotteryEnrollmentToggle</code>: reusable owner toggle card (supporting tag-based binding on <code>CampsiteFormScreen</code> and boolean + cutoff-day stepper binding in lottery forms, bounded by <code>MAX_ROLLING_CUTOFF_DAYS</code>)</li><li><code>RollingLotteryBadge</code>: entrant-facing pill indicating Rolling Lottery auto-refill is active and displaying <code>Draws run until &lt;date&gt;</code> when a cutoff date is known</li></ul></td><td valign="top"><ul><li>Lottery</li><li>Campsite</li><li>CampsiteFormScreen</li><li>LotteryWizard</li><li>LotteryEditContent</li><li>WaitlistScreen</li><li>CampsiteDetailsScreen</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Define operations for observing and saving camper preferences.<br>- Persist preferences locally on the device.<br>- Provide reactive preference updates.<br>- Supply an in-memory implementation for tests and previews.<br>- Allow matching features to access preferences independently of storage implementation. | - CamperPreferences<br>- AppContainer<br>- CampMatchViewModel<br>- BrowseViewModel<br>- SelectCampsiteViewModel |
 
-<table>
-<tr><th colspan="2">Lottery Rolling Configuration (LotteryDraft / LotteryFormUiState / LotteryFormViewModel / LotteryWizard / LotteryEditContent)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Store <code>rollingCutoffDaysBeforeBooking</code> in <code>LotteryDraft</code> (via <code>withRollingCutoffDays</code>) and carry over or override campsite Rolling Lottery enrollment in <code>LotteryFormUiState</code></li><li>Sync <code>&quot;Rolling Lottery&quot;</code> tags onto selected campsites owned by the current host when saving a lottery in <code>LotteryFormViewModel</code></li><li>Expose <code>RollingLotteryEnrollmentToggle</code> and cutoff day stepper inside <code>WinnersStep</code> / <code>ReviewStep</code> (<code>LotteryWizard</code>) and <code>LotteryEditBody</code> (<code>LotteryEditContent</code>)</li></ul></td><td valign="top"><ul><li>Lottery</li><li>Campsite</li><li>LotteryRepository</li><li>CampsiteRepository</li><li>RollingLotteryEnrollmentToggle</li><li>RollingLotteryConstants</li></ul></td></tr>
-</table>
+### CampMatchViewModel / CampMatchUiState / CampMatchItem
 
-<table>
-<tr><th colspan="2">Rolling Refill &amp; Expiry Engine (FirestoreWaitlistRepository / FakeWaitlistRepository / WaitlistRepository)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Check <code>Lottery.isWithinRollingWindow</code> before running rolling draws so refills automatically stop once the owner&#x27;s pre-booking cutoff passes</li><li>Promote replacement winners from <code>WAITING</code> entrants first with fair random fallback to <code>LOST</code> entries, stamping 24-hour deadlines (<code>computeInviteExpiryMillis</code>, capped at the rolling cutoff) in <code>inviteExpiresAt</code></li><li>Automatically decline and refill when a winner declines (<code>autoRollOnDecline</code>) or when invite deadlines lapse (<code>reconcileExpiredInvites</code>, <code>expireOverdueInvites</code>), and notify promoted campers once via <code>notifications/lottery-roll-&lt;lotteryId&gt;-&lt;userId&gt;</code> while respecting <code>notificationsOptOut</code></li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>WaitlistEntry</li><li>WaitlistStatus</li><li>Lottery</li><li>Notification</li><li>ReserveDatesViewModel</li><li>WaitlistViewModel</li></ul></td></tr>
-</table>
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Load camper preferences and available campsite information.<br>- Maintain editable preference selections.<br>- Calculate campsite matching scores.<br>- Provide personalized campsite recommendations.<br>- Expose match explanations, campsite items and reactive UI states.<br>- Persist preference changes. | - PreferencesRepository<br>- CampsiteRepository<br>- LotteryRepository<br>- CampsiteMatcher<br>- CamperPreferences<br>- MatchResult<br>- CampMatchScreen |
 
-<table>
-<tr><th colspan="2">TestingRoleViewModel / TestingRoleGate (Rolling Lottery Multi-Camper Testing)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Support launching debug sessions as Priya Sharma (<code>TestUsers.ENTRANT_ID</code>) or Alex Rivera (<code>TestUsers.ENTRANT_2_ID</code>) via <code>selectSecondCamper()</code> and saved state restoration</li><li>Re-seed missing sample profiles from <code>TestUsers.all</code> on startup so Rolling Lottery decline-and-refill flows between two campers can be tested live against Firestore</li></ul></td><td valign="top"><ul><li>TestUsers</li><li>UserRepository</li><li>CurrentUser</li><li>FixedDeviceIdProvider</li><li>TestingRoleDialog</li><li>FirebaseTestSeeder</li></ul></td></tr>
-</table>
+### CampMatchScreen / CampMatchNavigation
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Present camper preference configuration.<br>- Display available preference categories and tags.<br>- Present personalized campsite recommendations.<br>- Display compatibility scores and explanations.<br>- Provide navigation to campsite details and preference editing. | - CampMatchViewModel<br>- CampMatchUiState<br>- CamperTagRegistry<br>- CampMatchItem<br>- MatchScoreBadge<br>- CampsiteDetailsScreen |
+
+### CampMatchBanner / MatchScoreBadge / OwnerAmenitySuggestions
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Promote CampMatch preference configuration.<br>- Display personalized campsite match percentages.<br>- Provide reusable visual compatibility indicators.<br>- Suggest standardized amenity tags during owner campsite registration and editing.<br>- Maintain consistent matching presentation across campsite screens. | - CamperPreferences<br>- CamperTagRegistry<br>- CampsiteMatcher<br>- MatchResult<br>- BrowseScreen<br>- CampsiteFormScreen<br>- SelectCampsiteScreen |
+
+### Home CampMatch Integration
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Integrate personalized campsite recommendations into the discovery screen.<br>- Observe configured camper preferences.<br>- Calculate and display campsite compatibility scores.<br>- Provide personalized campsite ordering.<br>- Display matching information on campsite summary and details screens.<br>- Provide access to CampMatch configuration. | - BrowseViewModel<br>- BrowseUiState<br>- BrowseScreen<br>- CampsiteSummaryCard<br>- CampsiteDetailsScreen<br>- PreferencesRepository<br>- CampsiteMatcher<br>- MatchScoreBadge<br>- CampMatchBanner |
+
+### RollingLotteryEnrollmentToggle / RollingLotteryBadge / RollingLotteryConstants
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Allow owners to configure campsite participation in Rolling Lottery.<br>- Represent rolling lottery enrollment using a standardized campsite tag.<br>- Display rolling lottery indicators on relevant screens.<br>- Provide consistent rolling lottery configuration constants.<br>- Present rolling lottery cutoff information and participation explanations. | - Campsite<br>- Lottery<br>- CampsiteFormViewModel<br>- LotteryFormViewModel<br>- WaitlistScreen<br>- NotificationList |
+
+### Lottery Rolling Configuration (LotteryDraft / LotteryFormUiState / LotteryFormViewModel / LotteryWizard / LotteryEditContent)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Maintain rolling lottery configuration during lottery creation and editing.<br>- Configure the number of days before booking when rolling draws must stop.<br>- Provide a default cutoff of two days before booking.<br>- Validate rolling cutoff settings.<br>- Persist the rolling configuration with the lottery.<br>- Present rolling lottery settings during creation and editing. | - Lottery<br>- Campsite<br>- LotteryRepository<br>- RollingLotteryConstants<br>- LotteryWizard<br>- LotteryEditContent |
+
+### Rolling Lottery Processing (Feature)
+
+| Responsibilities | Collaborators |
+| --- | --- |
+| - Provide replacement invitations when lottery winners decline or fail to respond before their deadlines.<br>- Maintain eligible standby entrants.<br>- Calculate invitation expiry using the configured rolling cutoff.<br>- Prevent additional replacement invitations after the rolling cutoff.<br>- Reconcile overdue invitations through `reconcileExpiredInvites` and `expireOverdueInvites`.<br>- Process decline refills through `autoRollOnDecline`.<br>- Select replacement entrants through `drawNextReplacement`.<br>- Prevent duplicate replacement notifications.<br>- Respect entrant notification preferences.<br>- Allow standby entrants to withdraw from further consideration. | - Lottery<br>- Campsite<br>- WaitlistEntry<br>- WaitlistRepository<br>- FirestoreWaitlistRepository<br>- FakeWaitlistRepository<br>- NotificationRepository<br>- LotteryResultNotifier<br>- ReserveDatesViewModel<br>- NotificationList |
+
+---
+
+## Design Summary
+
+Quadle Trails uses an MVVM architecture that separates domain models, persistence, UI state and presentation.
+
+- Domain models represent users, campsites, lotteries, invitations, waitlist entries, reservations, ratings, messages and notifications.
+- Repository interfaces abstract persistence from Firebase and provide interchangeable fake implementations for testing.
+- ViewModels coordinate business operations and expose reactive UI states.
+- Composable screens and reusable UI components present information and handle user interactions.
+- Firebase Cloud Functions provide automatic lottery draws independently of the Android application.
+- Shared lottery collaboration allows multiple campsite owners to participate in a single lottery.
+- Rolling Lottery provides replacement booking opportunities before configured cutoffs.
+- CampMatch provides personalized campsite recommendations using camper preferences.
+- Administrative features support campsite, profile, image, rating, review and policy moderation, together with read-only notification and message logs.
+
+These CRC cards document the final project architecture and the functionality introduced throughout the project, including Part 4 and both wow factors.
