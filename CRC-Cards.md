@@ -10,10 +10,10 @@ The user stories and the app screens use slightly different words for the same t
 
 | User story term | Term used in the app / storyboards | Meaning |
 | :--- | :--- | :--- |
-| **Entrant** | **Camper** | A person who searches campsites, enters lotteries and books stays |
+| **Entrant** | **Camper** | A person who searches campsites, enters lotteries, and books stays |
 | **Campsite owner** | **Owner** (the **Hosting** screen) | A person or organization that lists campsites and runs lotteries |
 | **Admin** | **Admin** | A person who moderates the app |
-| **Waiting list / waitlist** | **Lottery pool** | The list of entrants who joined a lottery before the draw |
+| **Waiting list/waitlist** | **Lottery pool** | The list of entrants who joined a lottery before the draw |
 | **Profile** | **Device profile** | The user account, identified by the device (no username or password) |
 
 ---
@@ -24,7 +24,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">User</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know the device ID that identifies the person, so no username or password is needed (also the Firestore document id)</li><li>Recognise a returning device and load its existing profile</li><li>Know the name, email, and optional phone number, and let the user update them</li><li>Know the profile image URL, if one was uploaded</li><li>Know whether the person has opted out of notifications</li><li>Hold one or more roles, so one person can be an entrant, owner, and admin at once</li><li>Know which mode (camper, owner, or admin) is currently active; the user's data is the same in every mode</li><li>Know when the profile was created</li><li>Support profile deletion, which also removes the user's waitlist entries (removing reservations is planned for Part 4)</li><li>Can be removed by an admin, e.g. an owner who violates app policy</li></ul></td><td valign="top"><ul><li>Role</li><li>Image</li><li>Notification</li><li>WaitlistEntry</li><li>Reservation</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know the device ID that identifies the person, so no username or password is needed (the Firebase anonymous sign-in id, also the Firestore document id)</li><li>Recognise a returning device and load its existing profile</li><li>Know the name, email, and optional phone number, and let the user update them</li><li>Count as signed up only when name and email are filled in; until then the app shows Sign up and no campsites</li><li>Know the profile image URL, if one was uploaded</li><li>Know whether the person has opted out of notifications</li><li>Hold one or more roles, so one person can be an entrant, owner, and admin at once</li><li>Know which mode (camper, owner, or admin) is currently active; the user's data is the same in every mode</li><li>Know when the profile was created</li><li>Support profile deletion, which also removes the user's waitlist entries, reservations and profile photo</li><li>Can be removed by an admin, e.g. an owner who violates app policy</li></ul></td><td valign="top"><ul><li>Role</li><li>Image</li><li>Notification</li><li>WaitlistEntry</li><li>Reservation</li></ul></td></tr>
 </table>
 
 <table>
@@ -106,13 +106,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Notification</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its recipients, subject, message, type, and timestamp, and related reservation if it has one (null if otherwise)</li><li>Types: lottery win, lottery loss, booking confirmation, cancellation (or rejection), owner update to a waitlist, and image removal</li><li>Know its related lottery or reservation, and attach a CSV for booking and cancellation confirmations</li><li>Provide information for the entrant&#x27;s notification list, the owner&#x27;s sent-notification history, and the admin&#x27;s notification logs</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>Reservation</li><li>OwnerRole</li><li>AdminRole</li><li>NotificationType</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know its one recipient, title, content, type, and timestamp, and related reservation if it has one (null otherwise)</li><li>Types: lottery win (single or multi campsite), lottery loss, booking confirmation, cancellation, owner message to a waitlist, and image removal</li><li>Be created once per event (e.g. one win or loss per lottery per user), so it is never duplicated</li><li>Not be sent to a user who opted out of notifications (US 01.10.01)</li><li>Be readable only by its recipient, or by an admin for the notification logs (Firestore rules)</li><li>Provide information for the entrant&#x27;s notification list, the owner&#x27;s sent-notification history, and the admin&#x27;s notification logs</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>Reservation</li><li>OwnerRole</li><li>AdminRole</li><li>NotificationType</li></ul></td></tr>
 </table>
 
 <table>
-<tr><th colspan="2">NotificationType (enum: <code>RESERVE_CONFIRM</code>, <code>RESERVE_CANCEL</code>, <code>LOTTERY_SINGLE</code>, <code>LOTTERY_MULTI</code>, <code>LOTTERY_LOST</code>)</th></tr>
-<tr><th>Responsibilities</th><th>Collaborators</th></tr><tr><td valign="top"><ul><li>To define types of notifications possible</li>
-<li>Allows different displays of notification</li>
+<tr><th colspan="2">NotificationType (enum: <code>RESERVE_CONFIRM</code>, <code>RESERVE_CANCEL</code>, <code>LOTTERY_SINGLE</code>, <code>LOTTERY_MULTI</code>, <code>LOTTERY_LOST</code>, <code>OWNER_MESSAGE</code>, <code>IMAGE_REMOVED</code>)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Define every kind of notification the app sends</li><li>Let the notification list choose the right card for each kind, and the admin log group them by filter</li></ul></td><td valign="top"><ul><li>Notification</li><li>NotificationList</li><li>NotificationLogViewModel</li></ul></td></tr>
 </table>
 
 <table>
@@ -277,9 +277,9 @@ The user stories and the app screens use slightly different words for the same t
 <tr><th colspan="2">ReservationList/ReservationViewModel</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign = "top"><ul>
-<li>Gets a list of all reservations of current user</li>
-<li>If user has no reservations, display empty state</li>
-<li>If user has reservations, display list</li>
+<li>Gets a list of all reservations of the current user</li>
+<li>If the user has no reservations, display an empty state</li>
+<li>If the user has reservations, display the list</li>
 <li>Shows reservations by active or past</li>
 <li>Gets campsite related info of reservation</li>
 <li>Displays campsite image and name related to reservation</li>
@@ -315,17 +315,7 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">NotificationRepository (Interface)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign = "top"><ul>
-<li>Get all notifications for a specific user by ID</li>
-<li>Send a notification to a given user ID</li>
-<li>Check if a notification for a specific reservation (confirmation) exists</li>
-<li>Check if a notification for a specific reservation (cancellation) exists</li>
-</td></ul>
-<td valign="top"><ul>
-<li>Notification</li>
-<li>NotificationType</li>
-<li>Reservation</li>
-</tr>
+<tr><td valign="top"><ul><li>Observe one user&#x27;s notifications live, newest first (<code>observeForUser</code>)</li><li>Observe every notification for the admin log (<code>observeAll</code>, US 03.08.01)</li><li>Send a notification to a user, skipping users who opted out (<code>sendNotif</code>, US 01.10.01)</li><li>Send a notification only once for a given key, e.g. one lottery result per user (<code>sendOnce</code>)</li><li>Check whether a confirmation or cancellation notification already exists for a reservation</li></ul></td><td valign="top"><ul><li>Notification</li><li>NotificationType</li><li>Reservation</li><li>FakeNotificationRepository</li><li>FirestoreNotificationRepository</li></ul></td></tr>
 </table>
 
 <table>
@@ -344,26 +334,14 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">FirestoreNotificationRepository</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign = "top"><ul>
-<li>Gets the Firestore collection for notification</li>
-<li>Retrieves notifications from Firestore for a user</li>
-<li>Adds notifications for a user to the Firestore database</li>
-<li>Checks for existing notifications for a specific reservation</li>
-</td></ul>
-<td valign="top"><ul>
-<li>Notification</li>
-<li>NotificationType</li>
-<li>Reservation</li>
-<li>Collections</li>
-</td></ul>
-</tr>
+<tr><td valign="top"><ul><li>Implement <code>NotificationRepository</code> with the Firestore <code>notifications</code> collection</li><li>Stream a user&#x27;s notifications with a snapshot listener, filtered by recipient, and remove the listener when the flow is cancelled</li><li>Read the recipient&#x27;s <code>notificationsOptOut</code> before adding a notification</li><li>Write send-once notifications under a fixed document key so a second send does nothing</li><li>Always filter reads by recipient, so the security rules allow them (users may only read their own; admins read all)</li><li>Skip documents that can&#x27;t be read instead of failing the whole list</li></ul></td><td valign="top"><ul><li>NotificationRepository</li><li>Notification</li><li>NotificationType</li><li>Reservation</li><li>Collections</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">NotificationList/NotificationViewModel</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign = "top"><ul>
-<li>Checks if current user has any notifications</li>
+<li>Checks if the current user has any notifications</li>
 <li>Renders the corresponding cards for notification types</li>
 <li>Calculates days a reservation lasts</li>
 <li>Calls a function from ReservationList to format a date string</li>
@@ -376,6 +354,52 @@ The user stories and the app screens use slightly different words for the same t
 <li>ReservationList</li>
 </td></ul>
 </tr>
+</table>
+
+<table>
+<tr><th colspan="2">LotteryResultNotifier</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>After the draw marks waitlist entries as won or lost, create the matching win or loss notification for the user (US 01.03.01, 01.03.02)</li><li>Choose single-campsite or multi-campsite win, or loss, from the lottery</li><li>Send each result once per lottery per user (key <code>lottery-&lt;lotteryId&gt;-&lt;userId&gt;</code>)</li><li>Run when the Notifications tab opens (<code>sync</code>)</li></ul></td><td valign="top"><ul><li>WaitlistRepository</li><li>LotteryRepository</li><li>NotificationRepository</li><li>WaitlistEntry</li><li>Lottery draw (Cloud Function)</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">NotificationsTabViewModel / NotificationsUiState</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load the current user&#x27;s notifications live and expose <code>Loading</code>, <code>Loaded</code> or <code>Error</code></li><li>Ask <code>LotteryResultNotifier</code> to create any missing win or loss notifications first</li><li>Retry after an error</li></ul></td><td valign="top"><ul><li>NotificationRepository</li><li>LotteryResultNotifier</li><li>CurrentUser</li><li>NotificationsScreen</li></ul></td></tr>
+</table>
+
+---
+
+## Owner Notifications Feature (UI & Data)
+
+<table>
+<tr><th colspan="2">SentNotification / SentRecipient</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Record one message an owner sent to a lottery waitlist: owner, lottery, campsite name, subject, message and time sent</li><li>Keep the list of recipients (id, name, party size) as they were when it was sent</li></ul></td><td valign="top"><ul><li>OwnerRole</li><li>Lottery</li><li>Notification</li><li>SentNotificationRepository</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">SentNotificationRepository (Interface) / FirestoreSentNotificationRepository / FakeSentNotificationRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Save a sent message and return its id</li><li>Observe one owner&#x27;s sent messages live, newest first (US 02.10.02)</li><li>Get one sent message by id for its details page</li><li>Firestore version: the <code>sentNotifications</code> collection; Fake version: in memory for tests</li></ul></td><td valign="top"><ul><li>SentNotification</li><li>OwnerNotifyContainer</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">ComposeNotificationViewModel / ComposeUiState / NotifyForm</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Load the lottery, campsite name and current waitlist entrants as the recipients (US 02.10.01)</li><li>Hold the subject and message, and validate them: both required, message up to 500 characters</li><li>Send one <code>OWNER_MESSAGE</code> notification to each entrant (opted-out users are skipped) and save a <code>SentNotification</code> record</li><li>Report sending, sent or failed</li></ul></td><td valign="top"><ul><li>LotteryRepository</li><li>CampsiteRepository</li><li>WaitlistRepository</li><li>NotificationRepository</li><li>SentNotificationRepository</li><li>CurrentUser</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">SentNotificationsViewModel / SentNotificationDetailsViewModel</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>List everything the current owner has sent, newest first, with a filter by lottery (US 02.10.02)</li><li>Load one sent message with its full text and recipient list</li></ul></td><td valign="top"><ul><li>SentNotificationRepository</li><li>CurrentUser</li><li>SentNotificationsScreen</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Owner notification screens (New notification, Sent notifications, Sent details)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>New notification: show "To: N entrants" with names, subject and message fields with a counter, and a "Notification sent" dialog</li><li>Sent notifications: list past messages; tapping one opens its details</li><li>Open from the "Notify entrants" button on the owner&#x27;s waitlist screen</li></ul></td><td valign="top"><ul><li>ComposeNotificationViewModel</li><li>SentNotificationsViewModel</li><li>OwnerNotifyRoutes</li><li>WaitlistEntrantsScreen</li><li>TrailsTopBar</li></ul></td></tr>
 </table>
 
 ---
@@ -461,13 +485,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">DeviceIdProvider (Interface) / FixedDeviceIdProvider / FirebaseDeviceIdProvider</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Define where the device identity comes from: read it, make sure one exists, and delete it</li><li><code>FixedDeviceIdProvider</code>: return one fixed id, used for sample users and tests</li><li><code>FirebaseDeviceIdProvider</code>: sign in anonymously with Firebase so the device gets an id with no username or password (switched on in Part 4)</li><li>Mask the id for display, e.g. <code>QD-••••-7A2F</code></li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>FirebaseAuth</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Define where the device identity comes from: read it, make sure one exists, and delete it</li><li><code>FixedDeviceIdProvider</code>: return one fixed id, used for sample users and tests</li><li><code>FirebaseDeviceIdProvider</code>: sign in anonymously with Firebase so the device gets a unique id with no username or password; used in release builds and for "This device" in testing</li><li>Make sure sample sessions are also signed in to Firebase (<code>ensureFirebaseSession</code>), so security rules see a signed-in user</li><li>Mask the id for display, e.g. <code>QD-••••-7A2F</code>; the last four characters match the Firebase user id</li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>FirebaseAuth</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">UserRepository (Interface)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Observe all profiles, or one profile by device id</li><li>Get and save a profile</li><li>Update only name, email and phone, never roles (US 01.07.03)</li><li>Change the active mode, only to a role the user holds (US 03.11.01)</li><li>Delete a profile, by the user (US 01.08.01) or by an admin (US 03.02.01)</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>FakeUserRepository</li><li>FirestoreUserRepository</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Observe all profiles, or one profile by device id</li><li>Get and save a profile (sign up)</li><li>Update only name, email and phone, never roles (US 01.07.03)</li><li>Update the profile photo (US 01.08.02) and the notification opt-out (US 01.10.01)</li><li>Change the active mode, only to a role the user holds, and add OWNER with "Become a host" (US 03.11.01)</li><li>Delete a profile, by the user (US 01.08.01) or by an admin (US 03.02.01)</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>FakeUserRepository</li><li>FirestoreUserRepository</li></ul></td></tr>
 </table>
 
 <table>
@@ -485,25 +509,25 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">IdentityViewModel / IdentityGate</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Establish the device identity before the app is shown, with retry on failure (US 01.09.01)</li><li>Show Welcome for a new device or Welcome back for a recognised one, then open the app</li><li>Restart the app as the new user when the identity changes</li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>ProfileViewModel</li><li>Profile screens</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Establish the device identity before the app is shown, with retry on failure (US 01.09.01)</li><li>New device, or a profile without name and email: show Sign up and keep the campsites hidden until it is done</li><li>Right after signing up: show "You&#x27; re signed in" once, with the Firebase anonymous sign-in and device id</li><li>Recognised device: show Welcome Back, then open the app</li><li>Restart the app as the new user when the identity changes (e.g. after deleting the profile)</li></ul></td><td valign="top"><ul><li>CurrentUser</li><li>ProfileViewModel</li><li>Profile screens</li><li>SignUpScreen</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">ProfileUiState (Sealed State Hierarchy)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Represent the screen state: <code>Loading</code>, <code>NoProfile</code>, <code>Loaded</code>, <code>Deleted</code>, <code>Error</code></li><li>Hold the edit form and validate it: name and email required, valid email, phone empty or 7 to 15 digits</li><li>Track saving, deleting and mode switching</li><li>Work out which modes a user may switch to</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>ProfileViewModel</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Represent the screen state: <code>Loading</code>, <code>NoProfile</code> (no profile, or not signed up yet), <code>Loaded</code>, <code>Deleted</code>, <code>Error</code></li><li>Hold the form and validate it: name and email required, valid email, phone empty or 7 to 15 digits</li><li>Build the profile saved at sign up; an unfinished profile keeps its roles (<code>signUpProfile</code>)</li><li>Track saving, deleting, photo changes and mode switching</li><li>Work out which modes a user may switch to, and whether to offer "Become a host"</li></ul></td><td valign="top"><ul><li>User</li><li>Role</li><li>ProfileViewModel</li></ul></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">ProfileViewModel</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Load the current user's profile and expose <code>ProfileUiState</code></li><li>Validate and save edits to name, email and phone (US 01.07.03)</li><li>Delete the profile after confirmation: remove waitlist entries, then the profile, then the identity (US 01.08.01)</li><li>Switch the active mode to another held role (US 03.11.01)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>CurrentUser</li><li>ProfileUiState</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Load the current user&#x27;s profile and expose <code>ProfileUiState</code></li><li>Sign up: validate the form, upload the optional photo, and save the profile under the device id (US 01.09.01)</li><li>Validate and save edits to name, email and phone (US 01.07.03)</li><li>Add, change or remove the profile photo (US 01.08.02)</li><li>Turn notifications on or off (US 01.10.01)</li><li>Delete the profile after confirmation: remove waitlist entries and reservations, then the profile and photo, then the identity (US 01.08.01)</li><li>Switch the active mode, or become a host (US 03.11.01)</li></ul></td><td valign="top"><ul><li>UserRepository</li><li>LotteryRepository</li><li>WaitlistRepository</li><li>ReservationRepository</li><li>ImageRepository</li><li>CurrentUser</li><li>ProfileUiState</li></ul></td></tr>
 </table>
 
 <table>
-<tr><th colspan="2">Profile screens (Welcome, Welcome back, Device profile, Profile, Profile deleted)</th></tr>
+<tr><th colspan="2">Profile screens (Sign up, Signed in, Welcome Back, Device profile, Profile, Profile deleted)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Welcome / Welcome back: greet the device and show its identifier (US 01.09.01)</li><li>Device profile: explain no sign-in is needed, link to Profile and App policy, and show the sample user switcher</li><li>Profile: edit name, email and phone, save, and delete with a confirmation dialog (US 01.07.03, 01.08.01)</li><li>Profile deleted: offer Browse Campsites or Set Up New Profile</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>ModePill</li><li>CurrentUser</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Sign up: optional photo, name, email and optional phone; the button stays disabled until name and email are filled (US 01.09.01)</li><li>Signed in: confirm the profile is saved, with the Firebase anonymous sign-in and device id</li><li>Welcome Back: show the photo and name, the "Recognized on this device" badge and the device id as a small chip</li><li>Device profile: explain no password is needed, link to Profile and App policy, and show the sample user switcher in testing builds</li><li>Profile: edit name, email, phone and photo, turn notifications on or off, save, and delete with a confirmation dialog (US 01.07.03, 01.08.01, 01.08.02, 01.10.01)</li><li>Profile deleted: start over at Sign up</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>ModePill</li><li>NotificationSetting</li><li>CurrentUser</li></ul></td></tr>
 </table>
 
 <table>
@@ -512,6 +536,12 @@ The user stories and the app screens use slightly different words for the same t
 <tr><td valign="top"><ul><li>Show the current mode as a coloured pill (Admin, Owner or Camper)</li><li>Open a sheet listing only the roles the user holds, mark the current one, and switch with "Switch to …" (US 03.11.01)</li><li>After switching, open that mode's home screen</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>Role</li><li>TrailsApp navigation</li></ul></td></tr>
 </table>
 
+
+<table>
+<tr><th colspan="2">NotificationSetting (NotificationSettingRow / NotificationSettingContent)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Show the "Notifications" switch in Settings, on when the user receives notifications (US 01.10.01)</li><li>Move the switch only after the change is saved, and show an error if saving fails</li></ul></td><td valign="top"><ul><li>ProfileViewModel</li><li>SettingsScreen</li></ul></td></tr>
+</table>
 
 ---
 
@@ -717,4 +747,14 @@ The user stories and the app screens use slightly different words for the same t
 <tr><th colspan="2">Shell screens (Settings, Notifications, Messages)</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Settings: link to the user's profile and to the App policy &amp; guidelines</li><li>Notifications and Messages: host the live lists built in Part 4 by Aarav, Kasey and Neaz, and show an empty state when there is nothing yet</li></ul></td><td valign="top"><ul><li>ProfileRoutes</li><li>AdminRoutes</li><li>TrailsTopBar</li></ul></td></tr>
+</table>
+
+---
+
+## Security
+
+<table>
+<tr><th colspan="2">Firestore Security Rules (<code>doc/firestore.rules</code>)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign="top"><ul><li>Refuse every read and write without Firebase sign-in</li><li>Let a user create, edit or delete only their own profile; new profiles are campers only, OWNER can be added, ADMIN only from the Firebase console</li><li>Let a user read only their own notifications; let an admin read all of them (US 03.08.01)</li><li>Keep sample testing users usable; tested on the Firestore emulator (<code>doc/firestore-rules-test</code>)</li></ul></td><td valign="top"><ul><li>User</li><li>Notification</li><li>FirestoreUserRepository</li><li>FirestoreNotificationRepository</li></ul></td></tr>
 </table>
