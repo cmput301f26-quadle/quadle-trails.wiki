@@ -134,3 +134,22 @@
 * **Wow Factor:** Discussed the implementation details for the approved "Wow Factor" feature (rolling lottery / matching algorithm), finalizing how it will integrate with the existing codebase and assigning responsibilities.
 * **Documentation & Testing:** Reaffirmed that all new and modified components must have updated CRC cards, thorough unit/UI tests, and complete KDocs generated before the final merge.
 * **Integration Timeline:** Set internal checkpoints for PR reviews and end-to-end self-testing to ensure all features are merged cleanly well ahead of the Part 4 deadline.
+
+---
+
+### Meeting 8 Notes
+11/26/2026
+
+**Attendance:**
+- [x] Chitkarsh Rathi
+- [x] Zainab Saghir
+- [x] Ibrahim Shaikh
+- [x] Aarav Kapoor
+- [x] Neaz Mohammed Zahir
+- [x] Skanda Rajeeva Lochana
+- [x] Kasey Chuang
+
+* **Part 3 Feedback Review:** Reviewed and went over the Project Part 3 feedback with the TA, clarifying specific adjustments and refinements needed for the final deliverable.
+* **Sprint 3 Demo:** Demoed the completed Sprint 3 user stories to the TA to verify progress and confirm that implemented features meet project expectations.
+* **Sprint 4 Planning & Tasks:** Finalized the Sprint 4 sprint plan and task distribution across all team members to cover remaining user stories, testing, and documentation.
+* **Wow Factor Finalization:** Finalized the "Wow Factor" scope and implementation details, locking in both the rolling lottery system (to maximize campsite occupancy) and the CampMatch system for users.
