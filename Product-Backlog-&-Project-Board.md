@@ -95,22 +95,23 @@ All 66 user stories for the campsite lottery reservation app, listed in user sto
 
 ## Wow Factor Features
 
-Additional bonus features implemented on `feat/wow-factor` beyond the 66 core user stories.
+Additional bonus features implemented beyond the 66 core user stories.
 
-### Initial Implementation (Chitkarsh & Ibrahim)
-
-| # | Feature | Details | Owner(s) | Status |
-|---|---|---|---|---|
-| 1 | CampMatch recommendation engine | Weighted scoring engine (`CampsiteMatcher`) matching amenity tags, nightly budget, guest capacity, campsite rating, lottery odds, and open availability | Chitkarsh | Done |
-| 2 | Camper preferences persistence | Data models (`CamperPreferences`, `CamperTagOption`, `LotteryContext`, `MatchResult`) and `PreferencesRepository` for saving and observing camper preferences | Chitkarsh | Done |
-| 3 | CampMatch ranked UI and adapters | `CampMatchScreen`, `CampMatchViewModel`, `MatchScoreBadge`, `CampMatchBanner`, `CampMatchButton`, `OwnerAmenitySuggestions`, and `CampMatchNavigation` (with entry points wired into `WaitlistScreen` and `SelectCampsiteScreen`) | Chitkarsh | Done |
-| 4 | Rolling Lottery auto-refill engine | Recurring replacement draw logic (`autoRollOnDecline`, `autoRollExpiredWinners`) in `WaitlistRepository`, `FirestoreWaitlistRepository`, and `FakeWaitlistRepository` promoting the next waiting entrant in chronological order | Chitkarsh | Done |
-| 5 | Rolling Lottery UI controls & tag gating | `RollingLotteryEnrollmentToggle`, `RollingLotteryBadge`, `isRollingLottery` tag helper, and bug fixes ensuring auto-refill triggers only for campsites enrolled with the `"Rolling Lottery"` tag | Chitkarsh & Ibrahim | Done |
-
-### Remaining Integrations (Team)
+### Core Implementation (Chitkarsh & Ibrahim)
 
 | # | Feature | Details | Owner(s) | Status |
 |---|---|---|---|---|
-| 1 | Home browse CampMatch entry point | Embed `CampMatchBanner` or `CampMatchButton` into `BrowseScreen` so campers can launch CampMatch directly from the Home discovery tab | Neaz | In progress |
-| 2 | Owner campsite form integrations | Embed `OwnerAmenitySuggestions` and `RollingLotteryEnrollmentToggle` inside `CampsiteFormScreen` for one-tap tag selection and Rolling Lottery enrollment | Ibrahim | In progress |
-| 3 | Lottery setup & expiration automation | Surface Rolling Lottery status/controls in lottery setup (`LotteryWizard`) and trigger `autoRollExpiredWinners` + winner notifications when booking windows expire | Skanda / Aarav | In progress |
+| 1 | CampMatch recommendation engine | Weighted scoring engine (`CampsiteMatcher`) matching amenity tags, nightly budget, guest capacity, campsite rating, and lottery win odds | Chitkarsh | Done |
+| 2 | Camper preferences persistence | Data models (`CamperPreferences`, `CamperTagOption`, `CamperTagRegistry`, `LotteryContext`, `MatchResult`) and `PreferencesRepository` (`LocalPreferencesRepository` via `AppContainer`, `InMemoryPreferencesRepository`) for saving and observing camper preferences across restarts | Chitkarsh | Done |
+| 3 | CampMatch ranked UI and badges | `CampMatchScreen`, `CampMatchViewModel`, `MatchScoreBadge`, `CampMatchBanner`, `OwnerAmenitySuggestions`, and `CampMatchNavigation` (wired into `SelectCampsiteScreen` and campsite cards) | Chitkarsh | Done |
+| 4 | Rolling Lottery auto-refill engine | Fair random replacement draw logic (`drawNextReplacement`, `drawLotteryRound`, `autoRollOnDecline`, `reconcileExpiredInvites`, `expireOverdueInvites`) in `WaitlistRepository`, `FirestoreWaitlistRepository`, and `FakeWaitlistRepository` picking `WAITING` entrants first with fallback to `LOST` inside the rolling window | Chitkarsh | Done |
+| 5 | Rolling Lottery UI controls & tag gating | `RollingLotteryEnrollmentToggle`, `RollingLotteryBadge`, `isRollingLottery` tag helper (`RollingLotteryConstants.TAG`), and bug fixes ensuring auto-refill triggers only for campsites enrolled with the `"Rolling Lottery"` tag | Chitkarsh & Ibrahim | Done |
+
+### Full App Integrations (Chitkarsh, with Ibrahim on Fixes & Conflicts)
+
+| # | Feature | Details | Owner(s) | Status |
+|---|---|---|---|---|
+| 1 | Home browse CampMatch integration | Wired `CampMatch` action pill, in-place `CampMatchPreferencesDialog` (amenities and budget), descending CampMatch score sorting (`BrowseViewModel`, `BrowseUiState`, `applyCampMatchOrdering`), and `MatchScoreBadge` onto `BrowseScreen` and `CampsiteSummaryCard` | Chitkarsh | Done |
+| 2 | Owner campsite form integrations | Embedded `OwnerAmenitySuggestions` and `RollingLotteryEnrollmentToggle` inside `CampsiteFormScreen` for one-tap CampMatch tag standardization and Rolling Lottery enrollment | Chitkarsh | Done |
+| 3 | Lottery setup, rolling cutoff & expiration automation | Added `rollingCutoffDaysBeforeBooking` + cutoff stepper in `LotteryWizard`, `LotteryEditContent`, `LotteryDraft`, and `LotteryFormViewModel`; added 24-hour `inviteExpiresAt` deadlines, `expireOverdueInvites` checks on `WaitlistViewModel` / `ReserveDatesViewModel`, `RollingLotteryBadge` with cutoff dates on `CampsiteDetailsScreen` / `WaitlistScreen`, `"Not picked yet"` standby notifications with **Withdraw** button (`LotteryResultNotifier`, `NotificationList`), and deduplicated replacement win notifications (`notifications/lottery-roll-<lotteryId>-<userId>`) | Chitkarsh | Done |
+| 4 | Integration bug fixes, merge conflict resolution & multi-camper testing | Added second sample camper (`TestUsers.ENTRANT_2_ID`, Alex Rivera) and seeded Rolling Lottery deadlines/notifications in `FirebaseTestSeeder` + `TestingRoleViewModel`, plus bug fixes, code fixes, and merge conflict resolution across all Wow Factor screens | Chitkarsh & Ibrahim | Done |
