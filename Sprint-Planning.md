@@ -81,3 +81,72 @@ Weekly sprint plans for Project Part 3. Each sprint lists the tasks, who owns th
 - **Identity:** the app runs as sample users (Priya Sharma as Camper, Daniel Whitehorse as Owner, Morgan Lee as Admin), switched in the app from Settings → Profile → Device profile. Firebase anonymous sign-in is built and will be switched on in Part 4, together with storing users in Firestore.
 - **Still in review:** KDoc and header updates for the waitlist code.
 - **Halfway stories not started yet (moved to Part 4):** 01.03.01, 01.03.02 (win and lose notifications), 01.04.01 (see dates after winning), 01.12.01 and 02.02.01 (QR codes), 02.05.01 (draw winners).
+
+---
+
+## Sprint 3: Building the Part 4 stories
+
+**Dates:** Nov 20 – Nov 27, 2026
+
+**Sprint goal:** Build the shared Part 4 data first (reservations, notifications, messages, reports, Firebase sign-in and Storage), then the remaining user stories on top of it, following the [Project Part 4](https://github.com/cmput301f26-quadle/quadle-trails/wiki/Project-Part-4) plan. Every story is merged into `main` through a reviewed pull request, with unit tests, intent tests and KDoc.
+
+| Task | Owner | User stories | Est. time | Time spent | Status | Done on |
+|---|---|---|---|---|---|---|
+| Part 4 plan wiki page: remaining and new stories, Part 3 gaps, who does what, sprints and risks | Zainab | — | 2 h | 3 h | Done | Nov 20 |
+| Mode pill on every home screen (Admin, Owner, Camper) and Settings highlighted on Device profile and Choose a mode (PR #102) | Zainab | 03.11.01 (support) | 2 h | 2.5 h | Done | Nov 24 |
+| Policy review: Report model and repositories, Needs review card, policy reports list, Policy review screen, remove owner and dismiss reports (PR #105) | Zainab | 03.07.01 | 4 h | 5 h | Done | Nov 24 |
+| Admin removes ratings and reviews that violate app policy; removing a campsite also removes its ratings (PR #105) | Zainab | 03.09.01, 03.10.01, 03.01.01 (gap) | 4 h | 4 h | Done | Nov 24 |
+| `ReservationRepository`, `ReservationStatus`, fake repository and tests (PR #106) | Chitkarsh | Shared | 2 h | 2.5 h | Done | Nov 25 |
+| Part 3 bug fixes (PR #107) | Chitkarsh | — | 1 h | 1 h | Done | Nov 25 |
+| Winner booking: waitlist transitions, multi-campsite selection, booking calendar with open and booked days, decline, winner banner and claim flow, confirm reservation with rules agreement (PR #109) | Chitkarsh | 02.04.02, 01.04.01, 01.04.02, 01.04.03, 02.11.01 (gap) | 8 h | 10 h | Done | Nov 25 |
+| Shared stay-date formatting used across the booking and reservation screens (PR #118) | Chitkarsh | — | 0.5 h | 0.5 h | Done | Nov 26 |
+| Booked days shown red and locked on the availability calendar (PR #108) | Ibrahim | 02.06.01 | 2 h | 2 h | Done | Nov 25 |
+| Booked dates screen and owner reservation lists: active, past and cancelled (PR #111) | Ibrahim | 02.06.01, 02.07.01, 02.07.02, 02.07.03 | 4 h | 5 h | Done | Nov 25 |
+| Reservation details and reject a reservation (PR #119) | Ibrahim | 02.08.01 | 2 h | 3 h | Done | Nov 26 |
+| Profile photo with a shared image picker and uploader on Firebase Storage (PR #123) | Ibrahim | 01.08.02, 02.01.02 (gap) | 3 h | 4 h | Done | Nov 26 |
+| Generate a campsite QR code and scan it to open the campsite (PR #110) | Neaz | 02.02.01, 01.12.01 | 4 h | 5 h | Done | Nov 25 |
+| Messaging: owner messages a guest, camper messages the owner, admin message log (PR #114) | Neaz | 02.12.01, 01.14.01, 03.12.01 | 6 h | 7 h | Done | Nov 25 |
+| Scheduled Cloud Function that draws winners automatically when registration ends (PR #112) | Skanda | 02.05.01 | 5 h | 6 h | Done | Nov 25 |
+| Debug role selection and admin mode switching for testing (PR #113) | Skanda | — | 1 h | 1.5 h | Done | Nov 25 |
+| Joint lottery invitations with other owners and automatic draw UI (PR #116) | Skanda | 02.04.08, 02.05.01 | 4 h | 5 h | Done | Nov 26 |
+| Lottery tests updated for joint lotteries and automatic draws (PR #121) | Skanda | 02.04.08, 02.05.01 | 1.5 h | 2 h | Done | Nov 26 |
+| Notifications and reservations for campers: notification repository and display, reservation list with cancel, confirmations, CSV, opening reservations from a notification (PR #115) | Kasey | 01.05.01, 01.05.02, 01.06.01, 01.06.02, 01.07.01, 01.07.02 | 8 h | 10 h | Done | Nov 26 |
+| Firebase sign-in, users stored in Firestore, Become a host (PR #120) | Aarav | 01.09.01, 03.11.01 (gap) | 3 h | 4 h | Done | Nov 26 |
+| Owner notifies everyone on a lottery's waitlist and views sent notifications (PR #122) | Aarav | 02.10.01, 02.10.02 | 4 h | 5 h | Done | Nov 26 |
+| Sample sessions signed in to Firebase so database rules can check the user (PR #124) | Aarav | 01.09.01 | 1 h | 1 h | Done | Nov 26 |
+| Lottery result notifications, opt out of notifications, live Notifications tab (PR #126) | Aarav | 01.03.01, 01.03.02, 01.10.01 | 4 h | 5 h | Done | Nov 27 |
+| Code review: every pull request was reviewed and merged by another member | Whole team | — | 2 h per member | 3 h per member | Done | Ongoing |
+
+### Sprint 3 review
+
+- **Merged:** 31 of the 35 Part 4 stories, plus the shared Part 4 data: reservations, notifications, messages, reports, Firebase sign-in, users in Firestore and Firebase Storage.
+- **Part 3 gaps closed:** users saved in Firestore, rules agreement at the booking step, photo upload, booked days on the calendar, real QR codes, mode pill on every home screen, and removing a campsite also removes its ratings.
+- **Carried into Sprint 4:** admin image moderation (03.06.01, 03.03.01), notification logs (03.08.01), showing other people's reviews (01.13.02), the wow factor, generated KDoc, and the final full-app test.
+
+---
+
+## Sprint 4: Final stories, wow factor and documentation
+
+**Dates:** Nov 27 – Nov 30, 2026
+
+**Sprint goal:** Finish the last Part 4 stories, add the wow factor, generate KDoc for the whole codebase, and test the full journey before the final submission.
+
+| Task | Owner | User stories | Est. time | Time spent | Status | Done on |
+|---|---|---|---|---|---|---|
+| Admin browses uploaded images and removes them; the owner is notified (PR #127) | Zainab | 03.06.01, 03.03.01 | 3 h | 3.5 h | Done | Nov 28 |
+| Admin notification logs with search, filter chips and a detail view; merged with the images work (PR #129) | Zainab | 03.08.01 | 3 h | 4.5 h | Done | Nov 29 |
+| Show other people's reviews on a campsite and let campers post theirs | Zainab | 01.13.02 | 2 h | | In progress | |
+| Sprint Planning page (Sprints 3 and 4) and backlog status updates | Zainab | — | 1 h | 1 h | Done | Nov 29 |
+| Reservations and notifications: file headers, tests and fixes (PR #128) | Kasey | 01.05.01, 01.05.02, 01.06.01, 01.06.02, 01.07.01, 01.07.02 | 2 h | 2 h | Done | Nov 28 |
+| Wow factor: rolling lottery that re-draws when a winner declines or their booking time runs out, and CampMatch campsite recommendations with match scores (branch `feat/wow-factor`) | Chitkarsh | Wow factor | 8 h | | In review | |
+| Generated KDoc with Dokka and a GitHub Actions workflow that publishes it to `doc/dokka` (branch `chitkarsh`) | Chitkarsh | — | 2 h | | In review | |
+| Firestore security rules: admins read all notifications, users read their own, users can't change their own roles | Aarav | — | 1 h | | Not started | |
+| End-to-end test of the full journey: register campsite → open lottery → join → draw → win → book → cancel / reject | Whole team | — | 2 h | | Not started | |
+| CRC cards and file headers updated for every new class | Whole team | — | 1 h per member | | In progress | |
+| Code review: every pull request reviewed and merged by another member | Whole team | — | 1 h per member | | Ongoing | |
+
+### Sprint 4 review (in progress)
+
+- **Merged so far:** 34 of the 35 Part 4 stories (65 of 66 in total, counting Part 3).
+- **Still in progress:** showing other people's reviews (01.13.02), the wow factor (rolling lottery and CampMatch), and the Dokka KDoc workflow.
+- **Before submission:** Firestore security rules, the end-to-end test of the full journey, and final CRC card updates.
