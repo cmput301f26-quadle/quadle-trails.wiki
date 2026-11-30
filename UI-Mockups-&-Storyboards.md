@@ -22,14 +22,14 @@ The mockups and storyboards below show the main screens of Quadle Trails and how
 
 ## UI Mockups
 
-The board below shows the most important screens and dialogs of the app, grouped by role: **camper (entrant)**, **campsite owner**, and **admin**. Each mockup has:
+The Figma board linked below shows the most important screens and dialogs of the app, grouped by role: **camper (entrant)**, **campsite owner**, and **admin**. Each mockup has:
 
 - **User story number** (green) for the requirement it supports
 - **Title and description** explaining the key elements on the screen and what they do
 
-Major dialogs are included, such as the **Remove campsite** confirmation and the rules agreement before booking. Every other screen appears inside the storyboards below, so all 60 user stories are covered. Click the board to open it at full resolution.
+Major dialogs are included, such as the **Remove campsite** confirmation and the rules agreement before booking. Every other screen appears inside the storyboards below, so all 60 user stories are covered. Open the Figma file to see each screen.
 
-![Combined UI mockups: 7 camper screens, 7 campsite owner screens and 7 admin screens, each labelled with its user story and a note on its key elements](images/mockups/combined-ui-mockups.png)
+**[View the UI mockups in Figma](https://www.figma.com/design/wCgSOZO5J1pJW7VLLZJiJX/QUADLE-PROJECT?node-id=0-1&p=f&t=QC2QmBWsE1fl8jA8-0)**
 
 | Role | Screens shown |
 | :--- | :--- |
