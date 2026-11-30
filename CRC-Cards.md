@@ -106,7 +106,13 @@ The user stories and the app screens use slightly different words for the same t
 <table>
 <tr><th colspan="2">Notification</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
-<tr><td valign="top"><ul><li>Know its sender (an owner or the system), recipients, subject, message, type, and timestamp</li><li>Types: lottery win, lottery loss, booking confirmation, cancellation, rejection, and owner update to a waitlist</li><li>Know its related lottery or reservation, and attach a CSV for booking and cancellation confirmations</li><li>Record its delivery status per recipient: delivered, failed, or skipped because the recipient opted out</li><li>Provide information for the entrant&#x27;s notification list, the owner&#x27;s sent-notification history, and the admin&#x27;s notification logs</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>Reservation</li><li>OwnerRole</li><li>AdminRole</li></ul></td></tr>
+<tr><td valign="top"><ul><li>Know its recipients, subject, message, type, and timestamp, and related reservation if it has one (null if otherwise)</li><li>Types: lottery win, lottery loss, booking confirmation, cancellation (or rejection), owner update to a waitlist, and image removal</li><li>Know its related lottery or reservation, and attach a CSV for booking and cancellation confirmations</li><li>Provide information for the entrant&#x27;s notification list, the owner&#x27;s sent-notification history, and the admin&#x27;s notification logs</li></ul></td><td valign="top"><ul><li>User</li><li>Lottery</li><li>Reservation</li><li>OwnerRole</li><li>AdminRole</li><li>NotificationType</li></ul></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">NotificationType (enum: <code>RESERVE_CONFIRM</code>, <code>RESERVE_CANCEL</code>, <code>LOTTERY_SINGLE</code>, <code>LOTTERY_MULTI</code>, <code>LOTTERY_LOST</code>)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr><tr><td valign="top"><ul><li>To define types of notifications possible</li>
+<li>Allows different displays of notification</li>
 </table>
 
 <table>
@@ -268,9 +274,108 @@ The user stories and the app screens use slightly different words for the same t
 </table>
 
 <table>
+<tr><th colspan="2">ReservationList/ReservationViewModel</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign = "top"><ul>
+<li>Gets a list of all reservations of current user</li>
+<li>If user has no reservations, display empty state</li>
+<li>If user has reservations, display list</li>
+<li>Shows reservations by active or past</li>
+<li>Gets campsite related info of reservation</li>
+<li>Displays campsite image and name related to reservation</li>
+<li>Saves CSV related to reservation to user device</li>
+<li>Allows reservation cancellation</li>
+<li>Sends notification if user cancels</li>
+<li>Formats timestamp to insert in CSV</li>
+<li>Converts timestamps to displayable string</li>
+<li>Uses helper in NotificationList to calculate days of a reservation</li>
+</td></ul>
+<td valign="top"><ul>
+<li>AppContainer</li>
+<li>Campsite</li>
+<li>Reservation</li>
+<li>ReservationStatus</li>
+<li>TrailsTopBar</li>
+<li>NotificationList</li>
+<li>ShellEmptyState</li>
+</td></ul>
+</tr>
+</table>
+
+<table>
 <tr><th colspan="2">FirebaseTestSeeder</th></tr>
 <tr><th>Responsibilities</th><th>Collaborators</th></tr>
 <tr><td valign="top"><ul><li>Seed genuine Firestore documents on demand (campsites, multi-site win, single-site win, and lost lotteries, waitlist entries, and winner/loser notifications) for end-to-end testing without waiting for scheduled draws</li><li>Purge legacy sample keys and stale entrant reservations before seeding to avoid duplicate cards</li><li>Provide <code>cleanAll()</code> to remove seeded test lotteries, waitlist entries, test notifications, and entrant reservations from Firestore to restore a clean default state</li></ul></td><td valign="top"><ul><li>Firebase Firestore</li><li>Collections</li><li>Lottery</li><li>WaitlistEntry</li><li>Notification</li><li>Reservation</li></ul></td></tr>
+</table>
+
+---
+
+## Notification Features (UI & Data)
+
+<table>
+<tr><th colspan="2">NotificationRepository (Interface)</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign = "top"><ul>
+<li>Get all notifications for a specific user by ID</li>
+<li>Send a notification to a given user ID</li>
+<li>Check if a notification for a specific reservation (confirmation) exists</li>
+<li>Check if a notification for a specific reservation (cancellation) exists</li>
+</td></ul>
+<td valign="top"><ul>
+<li>Notification</li>
+<li>NotificationType</li>
+<li>Reservation</li>
+</tr>
+</table>
+
+<table>
+<tr><th colspan="2">FakeNotificationRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign = "top"><ul>
+<li>Implement <code>NotificationRepository</code> in memory with sample notifications for development and tests</li>
+</td></ul>
+<td valign="top"><ul>
+<li>Notification</li>
+<li>NotificationType</li>
+<li>Reservation</li>
+</tr>
+</table>
+
+<table>
+<tr><th colspan="2">FirestoreNotificationRepository</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign = "top"><ul>
+<li>Gets the Firestore collection for notification</li>
+<li>Retrieves notifications from Firestore for a user</li>
+<li>Adds notifications for a user to the Firestore database</li>
+<li>Checks for existing notifications for a specific reservation</li>
+</td></ul>
+<td valign="top"><ul>
+<li>Notification</li>
+<li>NotificationType</li>
+<li>Reservation</li>
+<li>Collections</li>
+</td></ul>
+</tr>
+</table>
+
+<table>
+<tr><th colspan="2">NotificationList/NotificationViewModel</th></tr>
+<tr><th>Responsibilities</th><th>Collaborators</th></tr>
+<tr><td valign = "top"><ul>
+<li>Checks if current user has any notifications</li>
+<li>Renders the corresponding cards for notification types</li>
+<li>Calculates days a reservation lasts</li>
+<li>Calls a function from ReservationList to format a date string</li>
+</td></ul>
+<td valign="top"><ul>
+<li>AppContainer</li>
+<li>Campsite</li>
+<li>Notification</li>
+<li>NotificationType</li>
+<li>ReservationList</li>
+</td></ul>
+</tr>
 </table>
 
 ---
